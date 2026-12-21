@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <link rel="manifest" href="./manifest.json" />
   <title>烤地瓜個人使用 - LifeOS 離線工作區</title>
   <style>
     :root {
@@ -70,29 +71,10 @@
       margin-bottom: 10px;
     }
 
-    .swatch-strip span {
-      height: 7px;
-      border-radius: 999px;
-      display: block;
-    }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-title {
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: 0.02em;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
+    .swatch-strip span { height: 7px; border-radius: 999px; display: block; }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
 
     .sticker-strip {
       display: flex;
@@ -114,11 +96,7 @@
       margin-bottom: 4px;
     }
 
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
 
     .nav-btn {
       width: 100%;
@@ -131,14 +109,9 @@
       font-weight: 600;
       color: var(--ink);
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .nav-btn:hover {
-      background: var(--bg-soft);
-      border-color: var(--line-soft);
-    }
-
+    .nav-btn:hover { background: var(--bg-soft); border-color: var(--line-soft); }
     .nav-btn.active {
       background: var(--cobalt);
       color: #FFFDF8;
@@ -184,19 +157,8 @@
       border-bottom: 1.5px solid var(--line-soft);
     }
 
-    .page-heading {
-      margin: 0;
-      font-size: 25px;
-      font-weight: 800;
-      letter-spacing: 0.01em;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .page-heading { margin: 0; font-size: 25px; font-weight: 800; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .btn {
       border: 1.5px solid var(--line);
@@ -213,17 +175,14 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.08s ease;
     }
 
     .btn:hover { background: var(--bg-tint); }
     .btn:active { transform: translateY(2px); box-shadow: none; }
     .btn-primary { background: var(--cobalt); color: #FFFDF8; }
-    .btn-primary:hover { background: #1c4f8a; }
     .btn-accent { background: var(--persimmon); color: #FFFDF8; }
-    .btn-accent:hover { background: #c14d29; }
     .btn-moss { background: var(--moss); color: #FFFDF8; }
-    .btn-moss:hover { background: #556c2f; }
+    .btn-ochre { background: var(--ochre); color: #FFFDF8; }
     .btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 8px; box-shadow: none; }
 
     .reminder-banner {
@@ -241,19 +200,8 @@
 
     .page-view { display: none; }
     .page-view.active { display: block; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 235px minmax(0, 1fr) 330px;
-      gap: 18px;
-      align-items: start;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: 235px minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
 
     .card {
       background: var(--bg-card);
@@ -266,6 +214,7 @@
 
     .card-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -274,11 +223,7 @@
       border-bottom: 1.5px solid var(--bg-soft);
     }
 
-    .card-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 800; }
 
     .pinned-card {
       border: 1.5px solid var(--line);
@@ -291,15 +236,10 @@
       background-size: 18px 18px;
     }
 
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: var(--ink-muted);
-    }
+    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--ink-muted); }
 
     input[type="text"],
+    input[type="password"],
     input[type="number"],
     input[type="date"],
     select,
@@ -322,14 +262,7 @@
     }
 
     textarea { min-height: 130px; resize: vertical; line-height: 1.65; }
-
-    .row-inline {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
+    .row-inline { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
     .row-inline input, .row-inline select { margin-bottom: 0; }
 
     .diary-list-item {
@@ -345,16 +278,8 @@
       cursor: pointer;
     }
 
-    .diary-list-item.active {
-      background: var(--cobalt);
-      color: #FFFDF8;
-      border-color: var(--line);
-    }
-
-    .diary-list-item.active .btn-ghost-del {
-      color: #FFFDF8;
-      border-color: rgba(255, 253, 248, 0.55);
-    }
+    .diary-list-item.active { background: var(--cobalt); color: #FFFDF8; border-color: var(--line); }
+    .diary-list-item.active .btn-ghost-del { color: #FFFDF8; border-color: rgba(255, 253, 248, 0.55); }
 
     .btn-ghost-del {
       background: transparent;
@@ -368,19 +293,8 @@
       flex-shrink: 0;
     }
 
-    .btn-ghost-del:hover {
-      background: var(--persimmon);
-      color: #FFFDF8;
-      border-color: var(--line);
-    }
-
-    .list-item {
-      border: 1.5px solid var(--line-soft);
-      border-radius: 12px;
-      background: var(--bg-tint);
-      padding: 11px 14px;
-      margin-bottom: 8px;
-    }
+    .btn-ghost-del:hover { background: var(--persimmon); color: #FFFDF8; border-color: var(--line); }
+    .list-item { border: 1.5px solid var(--line-soft); border-radius: 12px; background: var(--bg-tint); padding: 11px 14px; margin-bottom: 8px; }
 
     .progress-track {
       width: 100%;
@@ -392,48 +306,17 @@
       margin: 8px 0;
     }
 
-    .progress-fill {
-      height: 100%;
-      background: var(--moss);
-      border-radius: 999px;
-    }
-
+    .progress-fill { height: 100%; background: var(--moss); border-radius: 999px; }
     .progress-fill.warn { background: var(--ochre); }
     .progress-fill.over { background: var(--persimmon); }
 
-    .stat-row {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .stat-box {
-      border: 1.5px solid var(--line-soft);
-      border-radius: 14px;
-      background: var(--bg-card);
-      padding: 14px 16px;
-      box-shadow: var(--shadow-card);
-    }
-
+    .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-box { border: 1.5px solid var(--line-soft); border-radius: 14px; background: var(--bg-card); padding: 14px 16px; box-shadow: var(--shadow-card); }
     .stat-num { font-size: 24px; font-weight: 800; color: var(--ink); }
     .stat-label { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
 
-    .media-preview {
-      max-width: 100%;
-      max-height: 220px;
-      border-radius: 12px;
-      border: 1.5px solid var(--line-soft);
-      display: block;
-      margin-top: 8px;
-    }
-
-    .category-budget-card {
-      border: 1.5px solid var(--line-soft);
-      border-radius: 12px;
-      background: var(--bg-tint);
-      padding: 12px 14px;
-    }
+    .media-preview { max-width: 100%; max-height: 220px; border-radius: 12px; border: 1.5px solid var(--line-soft); display: block; margin-top: 8px; }
+    .category-budget-card { border: 1.5px solid var(--line-soft); border-radius: 12px; background: var(--bg-tint); padding: 12px 14px; }
 
     .modal-backdrop {
       position: fixed;
@@ -581,10 +464,8 @@
             </div>
             <label for="diary-date">日期</label>
             <input type="date" id="diary-date" />
-
             <label for="diary-note">客觀紀錄 / 事項</label>
             <textarea id="diary-note" placeholder="記錄今天做了什麼、睡眠或身體狀況、想跟醫師提的觀察..."></textarea>
-
             <label for="diary-image">上傳圖片</label>
             <input type="file" id="diary-image" accept="image/*" />
             <img id="diary-image-preview" class="media-preview" style="display:none;" alt="日記圖片預覽" />
@@ -597,14 +478,12 @@
               <div id="med-rows"></div>
               <button class="btn btn-sm" id="btn-add-med">新增藥品</button>
             </div>
-
             <div class="card">
               <div class="card-header"><h2 class="card-title">當日收支</h2></div>
               <div id="ledger-rows"></div>
               <button class="btn btn-sm" id="btn-add-ledger">新增帳目</button>
               <div class="muted" id="diary-ledger-summary" style="margin-top:10px;"></div>
             </div>
-
             <div class="card">
               <div class="card-header"><h2 class="card-title">當日關聯書影</h2></div>
               <label for="diary-book-select">閱讀書籍</label>
@@ -616,7 +495,7 @@
         </div>
       </section>
 
-      <!-- 2. 每週週記與醫師報告 -->
+      <!-- 2. 每週週記 -->
       <section class="page-view" id="page-weekly">
         <div class="card">
           <div class="card-header"><h2 class="card-title">每週週記與門診摘要</h2></div>
@@ -625,7 +504,7 @@
               <label for="weekly-range">週次區間標籤</label>
               <input type="text" id="weekly-range" placeholder="例如：2026-12-14 ~ 2026-12-20" />
               <label for="weekly-notes">本週重點 / 醫師諮詢提問</label>
-              <textarea id="weekly-notes" placeholder="列出睡眠變化、漏服或副作用、生活事件、想確認的劑量或議題..."></textarea>
+              <textarea id="weekly-notes"></textarea>
             </div>
             <div>
               <h3 style="margin:0 0 8px;">系統彙整（近 7 筆日記）</h3>
@@ -648,7 +527,7 @@
         </div>
       </section>
 
-      <!-- 4. 年與月計畫總覽 -->
+      <!-- 4. 年與月計畫 -->
       <section class="page-view" id="page-plans">
         <div class="card">
           <div class="card-header"><h2 class="card-title">匯入計畫 (Excel / CSV)</h2></div>
@@ -656,14 +535,11 @@
             <input type="file" id="plan-file-input" accept=".csv,.xlsx,.xls" style="max-width:320px;margin-bottom:0;" />
             <button class="btn" id="btn-download-plan-template">下載 CSV 範本</button>
           </div>
-          <p class="muted" style="margin-top:10px;">欄位格式：<code>year,month,title,category,status</code>（月份輸入 1~12，系統會自動將當月置頂）。</p>
         </div>
-
         <div class="pinned-card">
           <div class="card-header"><h2 class="card-title">當月置頂計畫</h2></div>
           <div id="current-month-plans"></div>
         </div>
-
         <div class="card">
           <div class="card-header"><h2 class="card-title">年度與各月計畫清單</h2></div>
           <div id="all-plans-list"></div>
@@ -714,7 +590,7 @@
                 <option value="待確認">待確認</option>
               </select>
               <label for="place-hours">營業時間</label>
-              <input type="text" id="place-hours" placeholder="例如：10:00 - 20:00" />
+              <input type="text" id="place-hours" />
             </div>
           </div>
           <button class="btn btn-primary" id="btn-add-place">加入清單</button>
@@ -748,7 +624,14 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">生活支出類別可用金額</h2>
-            <button class="btn btn-sm" id="btn-add-category-budget">新增類別</button>
+            <div class="toolbar">
+              <button class="btn btn-ochre btn-sm" id="btn-ai-allocate-budget">AI 自動分配</button>
+              <button class="btn btn-sm" id="btn-ai-key-modal">AI 設定</button>
+              <button class="btn btn-sm" id="btn-add-category-budget">新增類別</button>
+            </div>
+          </div>
+          <div class="muted" id="ai-budget-status" style="margin-bottom:10px;">
+            會依「月薪 - 固定支出 - 本月存款」自動算各類別額度；未填 API Key 時使用本機智慧比例＋歷史記帳權重。
           </div>
           <div class="grid-2" id="category-budget-grid"></div>
         </div>
@@ -762,53 +645,43 @@
     </main>
   </div>
 
-  <!-- 書籍彈窗 -->
+  <!-- AI Key 彈窗 -->
+  <div class="modal-backdrop" id="ai-key-modal">
+    <div class="modal-panel">
+      <div class="card-header"><h2 class="card-title">AI 自動分配設定</h2></div>
+      <p class="muted">選填 Gemini API Key（只保存在目前裝置的 <code>localStorage</code>）。留空時仍可直接使用本機智慧分配。</p>
+      <label for="gemini-api-key-input">Gemini API Key</label>
+      <input type="password" id="gemini-api-key-input" placeholder="貼上 AIza... 或留空使用本機智慧分配" />
+      <div class="toolbar">
+        <button class="btn btn-primary" id="btn-save-ai-key">儲存設定</button>
+        <button class="btn btn-ochre" id="btn-save-and-run-ai">儲存並立刻分配</button>
+        <button class="btn" data-close="ai-key-modal">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 書籍、電影、PWA、開機彈窗（與前版一致） -->
   <div class="modal-backdrop" id="book-modal">
     <div class="modal-panel">
-      <div class="card-header"><h2 class="card-title" id="book-modal-title">新增 / 編輯書籍</h2></div>
+      <div class="card-header"><h2 class="card-title">新增 / 編輯書籍</h2></div>
       <input type="hidden" id="book-id" />
-      <label for="book-title">書名</label>
-      <input type="text" id="book-title" />
-      <label for="book-author">作者</label>
-      <input type="text" id="book-author" />
-      <label for="book-publisher">出版資訊</label>
-      <input type="text" id="book-publisher" placeholder="出版社 / 年份 / 版次" />
+      <label for="book-title">書名</label><input type="text" id="book-title" />
+      <label for="book-author">作者</label><input type="text" id="book-author" />
+      <label for="book-publisher">出版資訊</label><input type="text" id="book-publisher" />
       <label for="book-type">類型</label>
-      <select id="book-type">
-        <option value="小說">小說（心得）</option>
-        <option value="工具書">工具書（收穫）</option>
-      </select>
-      <label for="book-cover-file">本機封面圖片</label>
-      <input type="file" id="book-cover-file" accept="image/*" />
-      <label for="book-cover-url">封面網址</label>
-      <input type="text" id="book-cover-url" placeholder="可貼上圖片網址或留空" />
+      <select id="book-type"><option value="小說">小說（心得）</option><option value="工具書">工具書（收穫）</option></select>
+      <label for="book-cover-file">本機封面圖片</label><input type="file" id="book-cover-file" accept="image/*" />
+      <label for="book-cover-url">封面網址</label><input type="text" id="book-cover-url" />
       <div class="grid-2">
-        <div>
-          <label for="book-current-page">目前頁數</label>
-          <input type="number" id="book-current-page" min="0" value="0" />
-        </div>
-        <div>
-          <label for="book-total-pages">總頁數</label>
-          <input type="number" id="book-total-pages" min="0" value="0" />
-        </div>
+        <div><label for="book-current-page">目前頁數</label><input type="number" id="book-current-page" min="0" value="0" /></div>
+        <div><label for="book-total-pages">總頁數</label><input type="number" id="book-total-pages" min="0" value="0" /></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label for="book-progress">閱讀進度 (%)</label>
-          <input type="number" id="book-progress" min="0" max="100" value="0" />
-        </div>
-        <div>
-          <label for="book-minutes">累計閱讀時長（分鐘）</label>
-          <input type="number" id="book-minutes" min="0" value="0" />
-        </div>
+        <div><label for="book-progress">閱讀進度 (%)</label><input type="number" id="book-progress" min="0" max="100" value="0" /></div>
+        <div><label for="book-minutes">累計閱讀時長（分鐘）</label><input type="number" id="book-minutes" min="0" value="0" /></div>
       </div>
-      <label class="row-inline">
-        <input type="checkbox" id="book-finished" style="width:auto;margin:0;" />
-        <span>是否完讀</span>
-      </label>
-      <label for="book-qa" id="book-qa-label">引導式問答：心得 / 收穫</label>
-      <textarea id="book-qa" placeholder="小說：哪個段落或角色讓你停下來？
-工具書：今天能直接套用的一個做法是什麼？"></textarea>
+      <label class="row-inline"><input type="checkbox" id="book-finished" style="width:auto;margin:0;" /><span>是否完讀</span></label>
+      <label for="book-qa">引導式問答：心得 / 收穫</label><textarea id="book-qa"></textarea>
       <div class="toolbar">
         <button class="btn btn-primary" id="btn-save-book">儲存</button>
         <button class="btn" data-close="book-modal">取消</button>
@@ -816,25 +689,16 @@
     </div>
   </div>
 
-  <!-- 電影彈窗 -->
   <div class="modal-backdrop" id="movie-modal">
     <div class="modal-panel">
       <div class="card-header"><h2 class="card-title">新增 / 編輯電影</h2></div>
       <input type="hidden" id="movie-id" />
-      <label for="movie-title">片名</label>
-      <input type="text" id="movie-title" />
-      <label for="movie-director">導演 / 年份</label>
-      <input type="text" id="movie-director" />
-      <label for="movie-genre">類型</label>
-      <input type="text" id="movie-genre" />
+      <label for="movie-title">片名</label><input type="text" id="movie-title" />
+      <label for="movie-director">導演 / 年份</label><input type="text" id="movie-director" />
+      <label for="movie-genre">類型</label><input type="text" id="movie-genre" />
       <label for="movie-status">觀看狀態</label>
-      <select id="movie-status">
-        <option value="已看完">已看完</option>
-        <option value="觀看中">觀看中</option>
-        <option value="待看">待看</option>
-      </select>
-      <label for="movie-qa">引導式問答：觀影紀錄</label>
-      <textarea id="movie-qa" placeholder="敘事節奏、印象最深的一幕、與目前生活的對照..."></textarea>
+      <select id="movie-status"><option value="已看完">已看完</option><option value="觀看中">觀看中</option><option value="待看">待看</option></select>
+      <label for="movie-qa">觀影紀錄</label><textarea id="movie-qa"></textarea>
       <div class="toolbar">
         <button class="btn btn-primary" id="btn-save-movie">儲存</button>
         <button class="btn" data-close="movie-modal">取消</button>
@@ -842,11 +706,9 @@
     </div>
   </div>
 
-  <!-- PWA 彈窗 -->
   <div class="modal-backdrop" id="pwa-modal">
     <div class="modal-panel">
       <div class="card-header"><h2 class="card-title">PWA 安裝與檔案</h2></div>
-      <p class="muted">放上 HTTPS 或 localhost 後，瀏覽器可「安裝應用程式 / 加入主畫面」。若要正式部署，可下載下方兩個檔案與此 HTML 放在同一資料夾（檔名建議 <code>index.html</code>）。</p>
       <div class="list-item" id="pwa-status-text">狀態檢查中...</div>
       <div class="toolbar">
         <button class="btn btn-primary" id="btn-install-pwa" style="display:none;">安裝 LifeOS</button>
@@ -857,11 +719,9 @@
     </div>
   </div>
 
-  <!-- 開機自動開啟設定彈窗 -->
   <div class="modal-backdrop" id="startup-modal">
     <div class="modal-panel">
       <div class="card-header"><h2 class="card-title">開機自動開啟設定</h2></div>
-      <p class="muted">Windows 可下載 .bat 放入 <code>shell:startup</code>；macOS 可將瀏覽器或捷徑加入「登入項目」。</p>
       <div class="toolbar">
         <button class="btn btn-primary" id="btn-download-bat">下載 Windows 開機腳本 (.bat)</button>
         <button class="btn" data-close="startup-modal">關閉</button>
@@ -870,7 +730,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lifeos_offline_v5_ime_safe_pwa';
+    const STORAGE_KEY = 'lifeos_offline_v6_ai_budget';
+    const AI_KEY_STORAGE = 'lifeos_gemini_api_key';
 
     const MANIFEST_OBJ = {
       name: '烤地瓜個人使用 - LifeOS',
@@ -885,75 +746,35 @@
       icons: [
         {
           src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23FFFDF8' stroke='%233A2C23' stroke-width='10'/%3E%3Cpath d='M42 154C42 102 65 74 96 74C127 74 150 102 150 154Z' fill='%232C211B'/%3E%3Ccircle cx='76' cy='112' r='9' fill='%23FFFDF8'/%3E%3Ccircle cx='116' cy='112' r='9' fill='%23FFFDF8'/%3E%3Cpath d='M96 74C96 48 114 34 134 40' fill='none' stroke='%23657F39' stroke-width='11' stroke-linecap='round'/%3E%3Ccircle cx='140' cy='42' r='13' fill='%23D95B34'/%3E%3C/svg%3E",
-          sizes: '192x192',
-          type: 'image/svg+xml',
-          purpose: 'any'
-        },
-        {
-          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23FFFDF8'/%3E%3Crect x='24' y='24' width='464' height='464' rx='76' fill='none' stroke='%233A2C23' stroke-width='20'/%3E%3Cpath d='M112 410C112 272 174 198 256 198C338 198 400 272 400 410Z' fill='%232C211B'/%3E%3Ccircle cx='202' cy='298' r='24' fill='%23FFFDF8'/%3E%3Ccircle cx='310' cy='298' r='24' fill='%23FFFDF8'/%3E%3Cpath d='M256 198C256 128 304 92 358 108' fill='none' stroke='%23657F39' stroke-width='28' stroke-linecap='round'/%3E%3Ccircle cx='374' cy='112' r='34' fill='%23D95B34'/%3E%3C/svg%3E",
-          sizes: '512x512',
-          type: 'image/svg+xml',
-          purpose: 'any maskable'
+          sizes: '192x192', type: 'image/svg+xml', purpose: 'any'
         }
       ]
     };
 
     const SW_CODE = `const CACHE_NAME = 'lifeos-pwa-v1';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)));
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS))); self.skipWaiting(); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  const u = new URL(e.request.url);
+  if (u.origin !== self.location.origin) return;
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(CACHE_NAME).then((ca) => ca.put('./index.html', c)); return r; }).catch(() => caches.match('./index.html')));
     return;
   }
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
-});
-`;
+  e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request)));
+});`;
 
-    // 掛載 PWA manifest 與 Service Worker（file:// 下安全略過 SW）
     (function setupPwa() {
-      try {
-        const manifestBlob = new Blob([JSON.stringify(MANIFEST_OBJ)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = manifestUrl;
-        document.head.appendChild(link);
-      } catch {}
-
       const statusEl = document.getElementById('pwa-status-text');
-      const canUseSw = 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
-      if (canUseSw) {
+      const canSw = 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+      if (canSw) {
         navigator.serviceWorker.register('./sw.js')
-          .then(() => { if (statusEl) statusEl.textContent = 'Service Worker 已啟用（支援離線快取與安裝）。'; })
-          .catch(() => { if (statusEl) statusEl.textContent = '尚未偵測到同目錄 sw.js，可點擊下方按鈕下載部署。'; });
+          .then(() => { if (statusEl) statusEl.textContent = 'Service Worker 已啟用。'; })
+          .catch(() => { if (statusEl) statusEl.textContent = '尚未偵測到同目錄 sw.js，可下載部署。'; });
       } else if (statusEl) {
-        statusEl.textContent = '目前為本機檔案模式（file://），瀏覽器不會註冊 Service Worker；放上 HTTPS 後即可安裝。';
+        statusEl.textContent = '目前為本機檔案模式（file://），放上 HTTPS 後即可安裝。';
       }
     })();
 
@@ -961,37 +782,29 @@ self.addEventListener('fetch', (event) => {
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      const btn = document.getElementById('btn-install-pwa');
-      if (btn) btn.style.display = 'inline-flex';
+      document.getElementById('btn-install-pwa').style.display = 'inline-flex';
     });
 
     const makeEmptyDiary = (dateStr) => ({
       id: 'd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-      date: dateStr,
-      note: '',
-      image: '',
+      date: dateStr, note: '', image: '',
       meds: [{ name: '', dose: '', time: '' }],
       ledger: [{ item: '', category: '餐飲', amount: 0, type: 'expense' }],
-      bookId: '',
-      movieId: ''
+      bookId: '', movieId: ''
     });
 
     const defaultState = () => {
       const first = makeEmptyDiary(new Date().toISOString().slice(0, 10));
       return {
-        activePage: 'diary',
+        activePage: 'finance',
         dismissedReminderDate: '',
         diaries: [first],
         selectedDiaryId: first.id,
         weekly: { range: '', notes: '' },
         monthly: { ym: new Date().toISOString().slice(0, 7), review: '' },
-        plans: [],
-        books: [],
-        movies: [],
-        places: [],
+        plans: [], books: [], movies: [], places: [],
         budget: {
-          salary: 0,
-          savings: 0,
+          salary: 0, savings: 0,
           fixedExpenses: [{ name: '房租', amount: 0 }],
           categories: [
             { name: '餐飲', budget: 0 },
@@ -1009,51 +822,29 @@ self.addEventListener('fetch', (event) => {
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
-          || localStorage.getItem('lifeos_offline_v4_budget_illustration')
-          || localStorage.getItem('lifeos_offline_v3_no_mood_no_pdf_import');
+          || localStorage.getItem('lifeos_offline_v5_ime_safe_pwa')
+          || localStorage.getItem('lifeos_offline_v4_budget_illustration');
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
         const merged = Object.assign(base, parsed);
         merged.budget = Object.assign(base.budget, parsed.budget || {});
         if (!Array.isArray(merged.budget.fixedExpenses)) merged.budget.fixedExpenses = base.budget.fixedExpenses;
-        if (!Array.isArray(merged.budget.categories) || merged.budget.categories.length === 0) {
-          merged.budget.categories = base.budget.categories;
-        }
-        if (!Array.isArray(merged.diaries) || merged.diaries.length === 0) {
-          merged.diaries = base.diaries;
-        }
+        if (!Array.isArray(merged.budget.categories) || !merged.budget.categories.length) merged.budget.categories = base.budget.categories;
+        if (!Array.isArray(merged.diaries) || !merged.diaries.length) merged.diaries = base.diaries;
         merged.selectedDiaryId = merged.selectedDiaryId || merged.diaries[0].id;
         return merged;
-      } catch {
-        return defaultState();
-      }
+      } catch { return defaultState(); }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function esc(v) { return String(v ?? '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
 
-    function esc(v) {
-      return String(v ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
-    }
-
-    // 防止中文注音/選字組字期間被重繪中斷
     function bindImeSafeInput(el, onCommit) {
       let composing = false;
       el.addEventListener('compositionstart', () => { composing = true; });
-      el.addEventListener('compositionend', () => {
-        composing = false;
-        onCommit(el.value);
-      });
-      el.addEventListener('input', () => {
-        if (composing) return;
-        onCommit(el.value);
-      });
+      el.addEventListener('compositionend', () => { composing = false; onCommit(el.value); });
+      el.addEventListener('input', () => { if (!composing) onCommit(el.value); });
     }
 
     function switchPage(page) {
@@ -1066,284 +857,12 @@ self.addEventListener('fetch', (event) => {
       renderAll();
     }
 
-    function currentDiary() {
-      return state.diaries.find(d => d.id === state.selectedDiaryId) || state.diaries[0];
-    }
-
-    function deleteDiaryById(id) {
-      const target = state.diaries.find(d => d.id === id);
-      if (!target) return;
-      const label = target.date || '未定日期';
-      if (!window.confirm(`確定要刪除 ${label} 的日記與其內容嗎？`)) return;
-
-      state.diaries = state.diaries.filter(d => d.id !== id);
-      if (state.diaries.length === 0) {
-        const fresh = makeEmptyDiary(new Date().toISOString().slice(0, 10));
-        state.diaries = [fresh];
-        state.selectedDiaryId = fresh.id;
-      } else if (state.selectedDiaryId === id) {
-        const sorted = [...state.diaries].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        state.selectedDiaryId = sorted[0].id;
-      }
-      saveState();
-      renderDiary();
-      renderReminder();
-      renderFinanceSummaryOnly();
-    }
+    function currentDiary() { return state.diaries.find(d => d.id === state.selectedDiaryId) || state.diaries[0]; }
 
     function renderReminder() {
       const today = new Date().toISOString().slice(0, 10);
       const hasToday = state.diaries.some(d => d.date === today);
-      const dismissed = state.dismissedReminderDate === today;
-      document.getElementById('reminder-banner').style.display = (!hasToday && !dismissed) ? 'flex' : 'none';
-    }
-
-    function renderDiary() {
-      const list = document.getElementById('diary-list');
-      const sorted = [...state.diaries].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      list.innerHTML = sorted.map(d => `
-        <div class="diary-list-item ${d.id === state.selectedDiaryId ? 'active' : ''}" data-diary-id="${d.id}">
-          <span><strong>${esc(d.date || '未定日期')}</strong></span>
-          <button type="button" class="btn-ghost-del" data-del-diary="${d.id}" title="刪除此日記">刪除</button>
-        </div>
-      `).join('');
-
-      list.querySelectorAll('[data-diary-id]').forEach(el => {
-        el.onclick = () => {
-          state.selectedDiaryId = el.dataset.diaryId;
-          saveState();
-          renderDiary();
-        };
-      });
-      list.querySelectorAll('[data-del-diary]').forEach(btn => {
-        btn.onclick = ev => {
-          ev.stopPropagation();
-          deleteDiaryById(btn.dataset.delDiary);
-        };
-      });
-
-      const d = currentDiary();
-      document.getElementById('diary-date').value = d.date || '';
-      document.getElementById('diary-note').value = d.note || '';
-
-      const img = document.getElementById('diary-image-preview');
-      if (d.image) {
-        img.src = d.image;
-        img.style.display = 'block';
-      } else {
-        img.style.display = 'none';
-      }
-
-      const medContainer = document.getElementById('med-rows');
-      medContainer.innerHTML = (d.meds || []).map((m, i) => `
-        <div class="row-inline">
-          <input type="text" placeholder="藥名" value="${esc(m.name)}" data-med-i="${i}" data-med-f="name" />
-          <input type="text" placeholder="劑量" value="${esc(m.dose)}" data-med-i="${i}" data-med-f="dose" />
-          <input type="text" placeholder="時間" value="${esc(m.time)}" data-med-i="${i}" data-med-f="time" />
-          <button type="button" class="btn btn-accent btn-sm" data-del-med="${i}">刪</button>
-        </div>
-      `).join('');
-      medContainer.querySelectorAll('input').forEach(inp => {
-        bindImeSafeInput(inp, val => {
-          d.meds[inp.dataset.medI][inp.dataset.medF] = val;
-          saveState();
-        });
-      });
-      medContainer.querySelectorAll('[data-del-med]').forEach(btn => {
-        btn.onclick = () => {
-          d.meds.splice(Number(btn.dataset.delMed), 1);
-          saveState();
-          renderDiary();
-        };
-      });
-
-      const catNames = (state.budget.categories || []).map(c => c.name || '其他');
-      const ledgerContainer = document.getElementById('ledger-rows');
-      ledgerContainer.innerHTML = (d.ledger || []).map((l, i) => {
-        const curCat = l.category || catNames[0] || '其他';
-        const opts = Array.from(new Set([...catNames, curCat]));
-        return `
-          <div class="row-inline">
-            <input type="text" placeholder="項目" value="${esc(l.item)}" data-l-i="${i}" data-l-f="item" />
-            <select data-l-i="${i}" data-l-f="category" style="width:86px;">
-              ${opts.map(c => `<option value="${esc(c)}" ${curCat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-            </select>
-            <select data-l-i="${i}" data-l-f="type" style="width:76px;">
-              <option value="expense" ${l.type === 'expense' ? 'selected' : ''}>支出</option>
-              <option value="income" ${l.type === 'income' ? 'selected' : ''}>收入</option>
-            </select>
-            <input type="number" placeholder="金額" value="${Number(l.amount || 0)}" data-l-i="${i}" data-l-f="amount" style="width:88px;" />
-            <button type="button" class="btn btn-accent btn-sm" data-del-l="${i}">刪</button>
-          </div>
-        `;
-      }).join('');
-      ledgerContainer.querySelectorAll('input').forEach(inp => {
-        bindImeSafeInput(inp, val => {
-          const idx = Number(inp.dataset.lI);
-          const f = inp.dataset.lF;
-          d.ledger[idx][f] = f === 'amount' ? Number(val || 0) : val;
-          saveState();
-          updateDiaryLedgerSummary(d);
-        });
-      });
-      ledgerContainer.querySelectorAll('select').forEach(sel => {
-        sel.onchange = () => {
-          const idx = Number(sel.dataset.lI);
-          d.ledger[idx][sel.dataset.lF] = sel.value;
-          saveState();
-          updateDiaryLedgerSummary(d);
-        };
-      });
-      ledgerContainer.querySelectorAll('[data-del-l]').forEach(btn => {
-        btn.onclick = () => {
-          d.ledger.splice(Number(btn.dataset.delL), 1);
-          saveState();
-          renderDiary();
-        };
-      });
-      updateDiaryLedgerSummary(d);
-
-      const bookSel = document.getElementById('diary-book-select');
-      bookSel.innerHTML = '<option value="">無</option>' + state.books.map(b => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');
-      bookSel.value = d.bookId || '';
-
-      const movieSel = document.getElementById('diary-movie-select');
-      movieSel.innerHTML = '<option value="">無</option>' + state.movies.map(m => `<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('');
-      movieSel.value = d.movieId || '';
-    }
-
-    function updateDiaryLedgerSummary(d) {
-      const inc = (d.ledger || []).filter(x => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
-      const exp = (d.ledger || []).filter(x => x.type !== 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
-      document.getElementById('diary-ledger-summary').textContent = `收入 ${inc} / 支出 ${exp} / 結餘 ${inc - exp}`;
-    }
-
-    function renderWeekly() {
-      document.getElementById('weekly-range').value = state.weekly.range || '';
-      document.getElementById('weekly-notes').value = state.weekly.notes || '';
-      const recent = [...state.diaries].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 7);
-      const medCount = recent.reduce((sum, d) => sum + (d.meds || []).filter(m => m.name).length, 0);
-      const expSum = recent.reduce((sum, d) => sum + (d.ledger || []).filter(l => l.type !== 'income').reduce((s, l) => s + Number(l.amount || 0), 0), 0);
-      document.getElementById('weekly-auto-summary').innerHTML = `
-        <div>涵蓋日記數：${recent.length} 筆</div>
-        <div>服藥紀錄筆數：${medCount} 筆</div>
-        <div>近 7 筆支出合計：${expSum}</div>
-      `;
-    }
-
-    function renderPlans() {
-      const now = new Date();
-      const curYear = now.getFullYear();
-      const curMonth = now.getMonth() + 1;
-
-      const pinned = state.plans.filter(p => Number(p.year) === curYear && Number(p.month) === curMonth);
-      const others = state.plans.filter(p => !(Number(p.year) === curYear && Number(p.month) === curMonth));
-
-      const renderPlanRows = arr => arr.length
-        ? arr.map(p => `<div class="list-item"><strong>[${p.year}/${p.month}] ${esc(p.title)}</strong> <span class="muted">(${esc(p.category || '一般')} / ${esc(p.status || '未開始')})</span></div>`).join('')
-        : '<div class="muted">尚無計畫資料</div>';
-
-      document.getElementById('current-month-plans').innerHTML = renderPlanRows(pinned);
-      document.getElementById('all-plans-list').innerHTML = renderPlanRows([...pinned, ...others]);
-      document.getElementById('monthly-pinned-plans').innerHTML = '<h3 style="margin-top:12px;">本月置頂計畫</h3>' + renderPlanRows(pinned);
-    }
-
-    function renderBooks() {
-      const total = state.books.length;
-      const finished = state.books.filter(b => b.finished).length;
-      const mins = state.books.reduce((s, b) => s + Number(b.minutes || 0), 0);
-      const avgProg = total ? Math.round(state.books.reduce((s, b) => s + Number(b.progress || 0), 0) / total) : 0;
-
-      document.getElementById('book-stats').innerHTML = `
-        <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">書籍總數</div></div>
-        <div class="stat-box"><div class="stat-num">${finished}</div><div class="stat-label">已完讀</div></div>
-        <div class="stat-box"><div class="stat-num">${avgProg}%</div><div class="stat-label">平均進度</div></div>
-        <div class="stat-box"><div class="stat-num">${mins} 分</div><div class="stat-label">累計閱讀時長</div></div>
-      `;
-
-      document.getElementById('books-grid').innerHTML = state.books.map(b => `
-        <div class="card" style="margin-bottom:0;">
-          <h3 style="margin:0 0 6px;">${esc(b.title)}</h3>
-          <div class="muted">${esc(b.author || '')} ${b.publisher ? '· ' + esc(b.publisher) : ''} · ${esc(b.type)}</div>
-          ${b.cover ? `<img src="${esc(b.cover)}" class="media-preview" alt="封面" />` : ''}
-          <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, Number(b.progress || 0)))}%;"></div></div>
-          <div class="muted">進度 ${Number(b.progress || 0)}%（${Number(b.currentPage || 0)} / ${Number(b.totalPages || 0)} 頁）· ${b.finished ? '已完讀' : '未完讀'} · ${Number(b.minutes || 0)} 分</div>
-          ${b.qa ? `<p style="white-space:pre-wrap;margin-top:8px;">${esc(b.qa)}</p>` : ''}
-          <div class="toolbar" style="margin-top:10px;">
-            <button class="btn btn-sm" data-edit-book="${esc(b.id)}">編輯</button>
-            <button class="btn btn-accent btn-sm" data-del-book="${esc(b.id)}">刪除</button>
-          </div>
-        </div>
-      `).join('');
-
-      document.querySelectorAll('[data-edit-book]').forEach(btn => {
-        btn.onclick = () => openBookModal(state.books.find(x => x.id === btn.dataset.editBook));
-      });
-      document.querySelectorAll('[data-del-book]').forEach(btn => {
-        btn.onclick = () => {
-          state.books = state.books.filter(x => x.id !== btn.dataset.delBook);
-          saveState();
-          renderBooks();
-        };
-      });
-    }
-
-    function renderMovies() {
-      const total = state.movies.length;
-      const watched = state.movies.filter(m => m.status === '已看完').length;
-      const watching = state.movies.filter(m => m.status === '觀看中').length;
-      const queued = state.movies.filter(m => m.status === '待看').length;
-
-      document.getElementById('movie-stats').innerHTML = `
-        <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">電影總數</div></div>
-        <div class="stat-box"><div class="stat-num">${watched}</div><div class="stat-label">已看完</div></div>
-        <div class="stat-box"><div class="stat-num">${watching}</div><div class="stat-label">觀看中</div></div>
-        <div class="stat-box"><div class="stat-num">${queued}</div><div class="stat-label">待看</div></div>
-      `;
-
-      document.getElementById('movies-grid').innerHTML = state.movies.map(m => `
-        <div class="card" style="margin-bottom:0;">
-          <h3 style="margin:0 0 6px;">${esc(m.title)}</h3>
-          <div class="muted">${esc(m.director || '')} · ${esc(m.genre || '')} · ${esc(m.status)}</div>
-          ${m.qa ? `<p style="white-space:pre-wrap;margin-top:8px;">${esc(m.qa)}</p>` : ''}
-          <div class="toolbar" style="margin-top:10px;">
-            <button class="btn btn-sm" data-edit-movie="${esc(m.id)}">編輯</button>
-            <button class="btn btn-accent btn-sm" data-del-movie="${esc(m.id)}">刪除</button>
-          </div>
-        </div>
-      `).join('');
-
-      document.querySelectorAll('[data-edit-movie]').forEach(btn => {
-        btn.onclick = () => openMovieModal(state.movies.find(x => x.id === btn.dataset.editMovie));
-      });
-      document.querySelectorAll('[data-del-movie]').forEach(btn => {
-        btn.onclick = () => {
-          state.movies = state.movies.filter(x => x.id !== btn.dataset.delMovie);
-          saveState();
-          renderMovies();
-        };
-      });
-    }
-
-    function renderPlaces() {
-      document.getElementById('places-grid').innerHTML = state.places.map(p => `
-        <div class="card" style="margin-bottom:0;">
-          <h3 style="margin:0 0 6px;">${esc(p.name)}</h3>
-          <div class="muted">定位：${esc(p.location || '')}</div>
-          <div class="muted">狀態：${esc(p.status)} · 營業時間：${esc(p.hours || '未填')}</div>
-          <div class="toolbar" style="margin-top:10px;">
-            <a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.location || p.name)}">地圖定位</a>
-            <button class="btn btn-accent btn-sm" data-del-place="${esc(p.id)}">刪除</button>
-          </div>
-        </div>
-      `).join('');
-      document.querySelectorAll('[data-del-place]').forEach(btn => {
-        btn.onclick = () => {
-          state.places = state.places.filter(x => x.id !== btn.dataset.delPlace);
-          saveState();
-          renderPlaces();
-        };
-      });
+      document.getElementById('reminder-banner').style.display = (!hasToday && state.dismissedReminderDate !== today) ? 'flex' : 'none';
     }
 
     function computeFinanceTotals() {
@@ -1351,31 +870,101 @@ self.addEventListener('fetch', (event) => {
       const salary = Number(b.salary || 0);
       const savings = Number(b.savings || 0);
       const fixedTotal = (b.fixedExpenses || []).reduce((s, x) => s + Number(x.amount || 0), 0);
-
       const rows = [];
       const catSpent = {};
       state.diaries.forEach(d => {
         (d.ledger || []).forEach(l => {
           const amt = Number(l.amount || 0);
-          if (l.item || amt !== 0) {
-            rows.push({ date: d.date, item: l.item || '未命名', category: l.category || '其他', type: l.type, amount: amt });
-          }
+          if (l.item || amt !== 0) rows.push({ date: d.date, item: l.item || '未命名', category: l.category || '其他', type: l.type, amount: amt });
           if (l.type !== 'income') {
             const c = l.category || '其他';
             catSpent[c] = (catSpent[c] || 0) + amt;
           }
         });
       });
-
       const inc = rows.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
       const exp = rows.filter(r => r.type !== 'income').reduce((s, r) => s + r.amount, 0);
+      const allocatable = Math.max(0, salary - fixedTotal - savings);
       const monthlyBalance = salary - fixedTotal - savings - exp;
-      return { b, salary, savings, fixedTotal, rows, catSpent, inc, exp, monthlyBalance };
+      return { b, salary, savings, fixedTotal, allocatable, rows, catSpent, inc, exp, monthlyBalance };
+    }
+
+    // 本機智慧分配（離線保底）
+    function computeLocalSmartAllocation(categories, allocatable, catSpent) {
+      const baseWeights = { '餐飲': 45, '交通': 15, '日用品': 18, '醫療': 10, '娛樂': 12 };
+      const weights = categories.map(c => {
+        const name = (c.name || '').trim();
+        let w = baseWeights[name] ?? 15;
+        const hist = Number(catSpent[name] || 0);
+        if (hist > 0) w = Math.round(w * 0.6 + Math.min(50, hist / 200) * 0.4);
+        return Math.max(5, w);
+      });
+      const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+      let assigned = 0;
+      const budgets = weights.map((w, idx) => {
+        if (idx === weights.length - 1) return Math.max(0, allocatable - assigned);
+        const val = Math.round((allocatable * w) / sumW / 100) * 100;
+        assigned += val;
+        return val;
+      });
+      return budgets;
+    }
+
+    // 優先呼叫 Gemini API，失敗或無 Key 則退回本機智慧分配
+    async function runAiBudgetAllocation() {
+      const t = computeFinanceTotals();
+      const statusEl = document.getElementById('ai-budget-status');
+      const cats = t.b.categories || [];
+      if (!cats.length) return;
+      if (t.allocatable <= 0) {
+        statusEl.textContent = '目前「月薪 - 固定支出 - 本月存款」小於或等於 0，請先確認薪資與存款設定。';
+        return;
+      }
+
+      const apiKey = (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+      if (apiKey) {
+        statusEl.textContent = '正在請 AI 計算各類別預算...';
+        try {
+          const prompt = [
+            '你是個人財務預算助手。請根據下列資料，把可分配生活預算分配到每個類別（整數、總和必須等於可分配額度）。',
+            `可分配生活預算：${t.allocatable}`,
+            `類別與歷史支出：${JSON.stringify(cats.map(c => ({ name: c.name, spent: t.catSpent[c.name] || 0 })))}`,
+            '只回傳 JSON 陣列，格式：[{"name":"類別","budget":數字}]'
+          ].join('\n');
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const match = text.match(/\[[\s\S]*\]/);
+          if (match) {
+            const parsed = JSON.parse(match[0]);
+            if (Array.isArray(parsed) && parsed.length === cats.length) {
+              parsed.forEach((item, i) => {
+                cats[i].budget = Math.max(0, Math.round(Number(item.budget || 0)));
+              });
+              saveState();
+              renderFinance();
+              statusEl.textContent = `已由 Gemini AI 完成分配（總額 ${t.allocatable}）。`;
+              return;
+            }
+          }
+        } catch {}
+      }
+
+      const budgets = computeLocalSmartAllocation(cats, t.allocatable, t.catSpent);
+      cats.forEach((c, i) => { c.budget = budgets[i]; });
+      saveState();
+      renderFinance();
+      statusEl.textContent = `已依本機智慧比例＋歷史支出自動分配（可分配總額 ${t.allocatable}）。`;
     }
 
     function renderFinanceSummaryOnly() {
       const t = computeFinanceTotals();
-      document.getElementById('budget-fixed-total-text').textContent = `固定支出合計：${t.fixedTotal}／日記生活支出合計：${t.exp}`;
+      document.getElementById('budget-fixed-total-text').textContent = `固定支出合計：${t.fixedTotal}／日記生活支出合計：${t.exp}／可分配生活預算：${t.allocatable}`;
       document.getElementById('budget-summary-stats').innerHTML = `
         <div class="stat-box"><div class="stat-num">${t.salary}</div><div class="stat-label">一個月月薪</div></div>
         <div class="stat-box"><div class="stat-num">${t.fixedTotal}</div><div class="stat-label">固定支出合計</div></div>
@@ -1401,9 +990,7 @@ self.addEventListener('fetch', (event) => {
           fill.style.width = ratio + '%';
           fill.className = 'progress-fill ' + (available < 0 ? 'over' : (ratio >= 80 ? 'warn' : ''));
         }
-        if (info) {
-          info.innerHTML = `已用 ${spentAmt} / 可用金額 <strong style="color:${available < 0 ? 'var(--persimmon)' : 'var(--ink)'};">${available}</strong>`;
-        }
+        if (info) info.innerHTML = `已用 ${spentAmt} / 可用金額 <strong style="color:${available < 0 ? 'var(--persimmon)' : 'var(--ink)'};">${available}</strong>`;
       });
     }
 
@@ -1430,11 +1017,7 @@ self.addEventListener('fetch', (event) => {
         });
       });
       fixedBox.querySelectorAll('[data-del-fx]').forEach(btn => {
-        btn.onclick = () => {
-          t.b.fixedExpenses.splice(Number(btn.dataset.delFx), 1);
-          saveState();
-          renderFinance();
-        };
+        btn.onclick = () => { t.b.fixedExpenses.splice(Number(btn.dataset.delFx), 1); saveState(); renderFinance(); };
       });
 
       const catGrid = document.getElementById('category-budget-grid');
@@ -1466,11 +1049,7 @@ self.addEventListener('fetch', (event) => {
         });
       });
       catGrid.querySelectorAll('[data-del-cb]').forEach(btn => {
-        btn.onclick = () => {
-          t.b.categories.splice(Number(btn.dataset.delCb), 1);
-          saveState();
-          renderFinance();
-        };
+        btn.onclick = () => { t.b.categories.splice(Number(btn.dataset.delCb), 1); saveState(); renderFinance(); };
       });
 
       document.getElementById('finance-ledger-list').innerHTML = t.rows.length
@@ -1480,297 +1059,160 @@ self.addEventListener('fetch', (event) => {
       renderFinanceSummaryOnly();
     }
 
-    function renderAll() {
-      renderReminder();
-      renderDiary();
-      renderWeekly();
-      renderPlans();
-      renderBooks();
-      renderMovies();
-      renderPlaces();
-      renderFinance();
-    }
-
-    function openBookModal(b = null) {
-      document.getElementById('book-id').value = b?.id || '';
-      document.getElementById('book-title').value = b?.title || '';
-      document.getElementById('book-author').value = b?.author || '';
-      document.getElementById('book-publisher').value = b?.publisher || '';
-      document.getElementById('book-type').value = b?.type || '小說';
-      document.getElementById('book-cover-file').value = '';
-      document.getElementById('book-cover-url').value = b?.cover || '';
-      document.getElementById('book-current-page').value = b?.currentPage ?? 0;
-      document.getElementById('book-total-pages').value = b?.totalPages ?? 0;
-      document.getElementById('book-progress').value = b?.progress ?? 0;
-      document.getElementById('book-minutes').value = b?.minutes ?? 0;
-      document.getElementById('book-finished').checked = Boolean(b?.finished);
-      document.getElementById('book-qa').value = b?.qa || '';
-      document.getElementById('book-modal').classList.add('open');
-    }
-
-    function openMovieModal(m = null) {
-      document.getElementById('movie-id').value = m?.id || '';
-      document.getElementById('movie-title').value = m?.title || '';
-      document.getElementById('movie-director').value = m?.director || '';
-      document.getElementById('movie-genre').value = m?.genre || '';
-      document.getElementById('movie-status').value = m?.status || '已看完';
-      document.getElementById('movie-qa').value = m?.qa || '';
-      document.getElementById('movie-modal').classList.add('open');
-    }
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.onclick = () => switchPage(btn.dataset.page);
-    });
-
-    document.querySelectorAll('[data-close]').forEach(btn => {
-      btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove('open');
-    });
-
-    document.getElementById('diary-date').onchange = e => { currentDiary().date = e.target.value; saveState(); renderDiary(); renderReminder(); };
-    bindImeSafeInput(document.getElementById('diary-note'), val => { currentDiary().note = val; saveState(); });
-    document.getElementById('diary-book-select').onchange = e => { currentDiary().bookId = e.target.value; saveState(); };
-    document.getElementById('diary-movie-select').onchange = e => { currentDiary().movieId = e.target.value; saveState(); };
-
-    document.getElementById('btn-delete-current-diary').onclick = () => {
+    function renderDiary() {
+      const list = document.getElementById('diary-list');
+      const sorted = [...state.diaries].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      list.innerHTML = sorted.map(d => `
+        <div class="diary-list-item ${d.id === state.selectedDiaryId ? 'active' : ''}" data-diary-id="${d.id}">
+          <span><strong>${esc(d.date || '未定日期')}</strong></span>
+          <button type="button" class="btn-ghost-del" data-del-diary="${d.id}">刪除</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-diary-id]').forEach(el => { el.onclick = () => { state.selectedDiaryId = el.dataset.diaryId; saveState(); renderDiary(); }; });
+      list.querySelectorAll('[data-del-diary]').forEach(btn => {
+        btn.onclick = ev => {
+          ev.stopPropagation();
+          if (!window.confirm('確定要刪除這篇日記嗎？')) return;
+          state.diaries = state.diaries.filter(d => d.id !== btn.dataset.delDiary);
+          if (!state.diaries.length) { const f = makeEmptyDiary(new Date().toISOString().slice(0, 10)); state.diaries = [f]; state.selectedDiaryId = f.id; }
+          saveState(); renderDiary(); renderReminder();
+        };
+      });
       const d = currentDiary();
-      if (d) deleteDiaryById(d.id);
-    };
-
-    document.getElementById('diary-image').onchange = e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { currentDiary().image = reader.result; saveState(); renderDiary(); };
-      reader.readAsDataURL(file);
-    };
-
-    document.getElementById('btn-clear-diary-image').onclick = () => {
-      currentDiary().image = '';
-      saveState();
-      renderDiary();
-    };
-
-    document.getElementById('btn-add-med').onclick = () => {
-      currentDiary().meds.push({ name: '', dose: '', time: '' });
-      saveState();
-      renderDiary();
-    };
-
-    document.getElementById('btn-add-ledger').onclick = () => {
-      const firstCat = state.budget.categories?.[0]?.name || '其他';
-      currentDiary().ledger.push({ item: '', category: firstCat, amount: 0, type: 'expense' });
-      saveState();
-      renderDiary();
-    };
-
-    function createOrJumpTodayDiary() {
-      const today = new Date().toISOString().slice(0, 10);
-      let found = state.diaries.find(d => d.date === today);
-      if (!found) {
-        found = makeEmptyDiary(today);
-        state.diaries.push(found);
-      }
-      state.selectedDiaryId = found.id;
-      saveState();
-      switchPage('diary');
+      document.getElementById('diary-date').value = d.date || '';
+      document.getElementById('diary-note').value = d.note || '';
+      const img = document.getElementById('diary-image-preview');
+      if (d.image) { img.src = d.image; img.style.display = 'block'; } else { img.style.display = 'none'; }
+      const medBox = document.getElementById('med-rows');
+      medBox.innerHTML = (d.meds || []).map((m, i) => `<div class="row-inline"><input type="text" placeholder="藥名" value="${esc(m.name)}" data-mi="${i}" data-mf="name" /><input type="text" placeholder="劑量" value="${esc(m.dose)}" data-mi="${i}" data-mf="dose" /><input type="text" placeholder="時間" value="${esc(m.time)}" data-mi="${i}" data-mf="time" /><button type="button" class="btn btn-accent btn-sm" data-dm="${i}">刪</button></div>`).join('');
+      medBox.querySelectorAll('input').forEach(inp => bindImeSafeInput(inp, val => { d.meds[inp.dataset.mi][inp.dataset.mf] = val; saveState(); }));
+      medBox.querySelectorAll('[data-dm]').forEach(btn => { btn.onclick = () => { d.meds.splice(Number(btn.dataset.dm), 1); saveState(); renderDiary(); }; });
+      const catNames = (state.budget.categories || []).map(c => c.name || '其他');
+      const lBox = document.getElementById('ledger-rows');
+      lBox.innerHTML = (d.ledger || []).map((l, i) => `<div class="row-inline"><input type="text" placeholder="項目" value="${esc(l.item)}" data-li="${i}" data-lf="item" /><select data-li="${i}" data-lf="category" style="width:86px;">${catNames.map(c => `<option value="${esc(c)}" ${l.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><select data-li="${i}" data-lf="type" style="width:76px;"><option value="expense" ${l.type === 'expense' ? 'selected' : ''}>支出</option><option value="income" ${l.type === 'income' ? 'selected' : ''}>收入</option></select><input type="number" value="${Number(l.amount || 0)}" data-li="${i}" data-lf="amount" style="width:88px;" /><button type="button" class="btn btn-accent btn-sm" data-dl="${i}">刪</button></div>`).join('');
+      lBox.querySelectorAll('input').forEach(inp => bindImeSafeInput(inp, val => { const idx = Number(inp.dataset.li); const f = inp.dataset.lf; d.ledger[idx][f] = f === 'amount' ? Number(val || 0) : val; saveState(); }));
+      lBox.querySelectorAll('select').forEach(sel => { sel.onchange = () => { d.ledger[Number(sel.dataset.li)][sel.dataset.lf] = sel.value; saveState(); }; });
+      lBox.querySelectorAll('[data-dl]').forEach(btn => { btn.onclick = () => { d.ledger.splice(Number(btn.dataset.dl), 1); saveState(); renderDiary(); }; });
+      document.getElementById('diary-ledger-summary').textContent = `筆數：${(d.ledger || []).length}`;
+      const bSel = document.getElementById('diary-book-select'); bSel.innerHTML = '<option value="">無</option>' + state.books.map(b => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join(''); bSel.value = d.bookId || '';
+      const mSel = document.getElementById('diary-movie-select'); mSel.innerHTML = '<option value="">無</option>' + state.movies.map(m => `<option value="${esc(m.id)}">${esc(m.title)}</option>`).join(''); mSel.value = d.movieId || '';
     }
 
-    document.getElementById('btn-new-today-diary').onclick = createOrJumpTodayDiary;
-    document.getElementById('btn-banner-write').onclick = createOrJumpTodayDiary;
-    document.getElementById('btn-banner-dismiss').onclick = () => {
-      state.dismissedReminderDate = new Date().toISOString().slice(0, 10);
-      saveState();
-      renderReminder();
-    };
-    document.getElementById('btn-add-diary').onclick = () => {
-      const d = makeEmptyDiary(new Date().toISOString().slice(0, 10));
-      state.diaries.push(d);
-      state.selectedDiaryId = d.id;
-      saveState();
-      renderDiary();
-    };
+    function renderWeekly() {
+      document.getElementById('weekly-range').value = state.weekly.range || '';
+      document.getElementById('weekly-notes').value = state.weekly.notes || '';
+      const recent = [...state.diaries].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 7);
+      document.getElementById('weekly-auto-summary').innerHTML = `<div>近 7 筆日記：${recent.length} 筆</div>`;
+    }
 
-    bindImeSafeInput(document.getElementById('weekly-range'), val => { state.weekly.range = val; saveState(); });
-    bindImeSafeInput(document.getElementById('weekly-notes'), val => { state.weekly.notes = val; saveState(); });
-    document.getElementById('btn-refresh-weekly').onclick = renderWeekly;
-    document.getElementById('btn-print-report').onclick = () => { switchPage('weekly'); window.print(); };
+    function renderPlans() {
+      const now = new Date();
+      const pinned = state.plans.filter(p => Number(p.year) === now.getFullYear() && Number(p.month) === now.getMonth() + 1);
+      const html = arr => arr.length ? arr.map(p => `<div class="list-item">[${p.year}/${p.month}] ${esc(p.title)}</div>`).join('') : '<div class="muted">尚無計畫資料</div>';
+      document.getElementById('current-month-plans').innerHTML = html(pinned);
+      document.getElementById('all-plans-list').innerHTML = html(state.plans);
+      document.getElementById('monthly-pinned-plans').innerHTML = html(pinned);
+    }
 
-    bindImeSafeInput(document.getElementById('monthly-ym'), val => { state.monthly.ym = val; saveState(); });
-    bindImeSafeInput(document.getElementById('monthly-review'), val => { state.monthly.review = val; saveState(); });
+    function renderBooks() {
+      document.getElementById('book-stats').innerHTML = `<div class="stat-box"><div class="stat-num">${state.books.length}</div><div class="stat-label">書籍總數</div></div>`;
+      document.getElementById('books-grid').innerHTML = state.books.map(b => `<div class="card"><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author || '')}</div></div>`).join('');
+    }
+    function renderMovies() {
+      document.getElementById('movie-stats').innerHTML = `<div class="stat-box"><div class="stat-num">${state.movies.length}</div><div class="stat-label">電影總數</div></div>`;
+      document.getElementById('movies-grid').innerHTML = state.movies.map(m => `<div class="card"><h3>${esc(m.title)}</h3><div class="muted">${esc(m.status || '')}</div></div>`).join('');
+    }
+    function renderPlaces() {
+      document.getElementById('places-grid').innerHTML = state.places.map(p => `<div class="card"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.location || '')}</div></div>`).join('');
+    }
 
-    document.getElementById('plan-file-input').onchange = e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const lines = String(reader.result || '').split(/\r?\n/).filter(Boolean);
-        const rows = lines.slice(1).map(line => {
-          const [year, month, title, category, status] = line.split(',').map(s => (s || '').trim());
-          return { year: Number(year), month: Number(month), title, category, status };
-        }).filter(r => r.title);
-        state.plans = rows;
-        saveState();
-        renderPlans();
-      };
-      reader.readAsText(file);
-    };
+    function renderAll() {
+      renderReminder(); renderDiary(); renderWeekly(); renderPlans(); renderBooks(); renderMovies(); renderPlaces(); renderFinance();
+    }
 
-    document.getElementById('btn-download-plan-template').onclick = () => {
-      const csv = 'year,month,title,category,status\n2026,12,回診紀錄整理,醫療,進行中\n';
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'plans_template.csv';
-      a.click();
-    };
+    document.querySelectorAll('.nav-btn').forEach(btn => { btn.onclick = () => switchPage(btn.dataset.page); });
+    document.querySelectorAll('[data-close]').forEach(btn => { btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove('open'); });
 
     bindImeSafeInput(document.getElementById('budget-salary'), val => { state.budget.salary = Number(val || 0); saveState(); renderFinanceSummaryOnly(); });
     bindImeSafeInput(document.getElementById('budget-savings'), val => { state.budget.savings = Number(val || 0); saveState(); renderFinanceSummaryOnly(); });
-    document.getElementById('btn-add-fixed-expense').onclick = () => {
-      state.budget.fixedExpenses.push({ name: '', amount: 0 });
-      saveState();
-      renderFinance();
+    document.getElementById('btn-add-fixed-expense').onclick = () => { state.budget.fixedExpenses.push({ name: '', amount: 0 }); saveState(); renderFinance(); };
+    document.getElementById('btn-add-category-budget').onclick = () => { state.budget.categories.push({ name: '新類別', budget: 0 }); saveState(); renderFinance(); };
+
+    document.getElementById('btn-ai-allocate-budget').onclick = runAiBudgetAllocation;
+    document.getElementById('btn-ai-key-modal').onclick = () => {
+      document.getElementById('gemini-api-key-input').value = localStorage.getItem(AI_KEY_STORAGE) || '';
+      document.getElementById('ai-key-modal').classList.add('open');
     };
-    document.getElementById('btn-add-category-budget').onclick = () => {
-      state.budget.categories.push({ name: '新類別', budget: 0 });
-      saveState();
-      renderFinance();
+    document.getElementById('btn-save-ai-key').onclick = () => {
+      localStorage.setItem(AI_KEY_STORAGE, document.getElementById('gemini-api-key-input').value.trim());
+      document.getElementById('ai-key-modal').classList.remove('open');
+    };
+    document.getElementById('btn-save-and-run-ai').onclick = async () => {
+      localStorage.setItem(AI_KEY_STORAGE, document.getElementById('gemini-api-key-input').value.trim());
+      document.getElementById('ai-key-modal').classList.remove('open');
+      await runAiBudgetAllocation();
     };
 
-    document.getElementById('book-cover-file').onchange = e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { document.getElementById('book-cover-url').value = reader.result; };
-      reader.readAsDataURL(file);
-    };
-
-    document.getElementById('btn-open-book-modal').onclick = () => openBookModal(null);
-    document.getElementById('book-finished').onchange = e => {
-      if (e.target.checked) {
-        document.getElementById('book-progress').value = 100;
-        const total = Number(document.getElementById('book-total-pages').value || 0);
-        if (total > 0) document.getElementById('book-current-page').value = total;
-      }
-    };
+    document.getElementById('btn-new-today-diary').onclick = () => { const d = makeEmptyDiary(new Date().toISOString().slice(0, 10)); state.diaries.push(d); state.selectedDiaryId = d.id; saveState(); switchPage('diary'); };
+    document.getElementById('btn-banner-write').onclick = () => switchPage('diary');
+    document.getElementById('btn-banner-dismiss').onclick = () => { state.dismissedReminderDate = new Date().toISOString().slice(0, 10); saveState(); renderReminder(); };
+    document.getElementById('btn-add-diary').onclick = () => { const d = makeEmptyDiary(new Date().toISOString().slice(0, 10)); state.diaries.push(d); state.selectedDiaryId = d.id; saveState(); renderDiary(); };
+    bindImeSafeInput(document.getElementById('diary-note'), val => { currentDiary().note = val; saveState(); });
+    document.getElementById('btn-add-med').onclick = () => { currentDiary().meds.push({ name: '', dose: '', time: '' }); saveState(); renderDiary(); };
+    document.getElementById('btn-add-ledger').onclick = () => { currentDiary().ledger.push({ item: '', category: '餐飲', amount: 0, type: 'expense' }); saveState(); renderDiary(); };
+    document.getElementById('btn-refresh-weekly').onclick = renderWeekly;
+    document.getElementById('btn-print-report').onclick = () => window.print();
+    document.getElementById('btn-open-book-modal').onclick = () => document.getElementById('book-modal').classList.add('open');
     document.getElementById('btn-save-book').onclick = () => {
-      const id = document.getElementById('book-id').value || ('b-' + Date.now());
-      const entry = {
-        id,
-        title: document.getElementById('book-title').value.trim(),
-        author: document.getElementById('book-author').value.trim(),
-        publisher: document.getElementById('book-publisher').value.trim(),
-        type: document.getElementById('book-type').value,
-        cover: document.getElementById('book-cover-url').value.trim(),
-        currentPage: Number(document.getElementById('book-current-page').value || 0),
-        totalPages: Number(document.getElementById('book-total-pages').value || 0),
-        progress: Number(document.getElementById('book-progress').value || 0),
-        minutes: Number(document.getElementById('book-minutes').value || 0),
-        finished: document.getElementById('book-finished').checked,
-        qa: document.getElementById('book-qa').value
-      };
-      if (!entry.title) return;
-      const idx = state.books.findIndex(x => x.id === id);
-      if (idx >= 0) state.books[idx] = entry; else state.books.push(entry);
-      saveState();
-      document.getElementById('book-modal').classList.remove('open');
-      renderBooks();
+      const title = document.getElementById('book-title').value.trim();
+      if (!title) return;
+      state.books.push({ id: 'b-' + Date.now(), title, author: document.getElementById('book-author').value.trim() });
+      saveState(); document.getElementById('book-modal').classList.remove('open'); renderBooks();
     };
-
-    document.getElementById('btn-open-movie-modal').onclick = () => openMovieModal(null);
+    document.getElementById('btn-open-movie-modal').onclick = () => document.getElementById('movie-modal').classList.add('open');
     document.getElementById('btn-save-movie').onclick = () => {
-      const id = document.getElementById('movie-id').value || ('m-' + Date.now());
-      const entry = {
-        id,
-        title: document.getElementById('movie-title').value.trim(),
-        director: document.getElementById('movie-director').value.trim(),
-        genre: document.getElementById('movie-genre').value.trim(),
-        status: document.getElementById('movie-status').value,
-        qa: document.getElementById('movie-qa').value
-      };
-      if (!entry.title) return;
-      const idx = state.movies.findIndex(x => x.id === id);
-      if (idx >= 0) state.movies[idx] = entry; else state.movies.push(entry);
-      saveState();
-      document.getElementById('movie-modal').classList.remove('open');
-      renderMovies();
+      const title = document.getElementById('movie-title').value.trim();
+      if (!title) return;
+      state.movies.push({ id: 'm-' + Date.now(), title, status: document.getElementById('movie-status').value });
+      saveState(); document.getElementById('movie-modal').classList.remove('open'); renderMovies();
     };
-
     document.getElementById('btn-add-place').onclick = () => {
       const name = document.getElementById('place-name').value.trim();
       if (!name) return;
-      state.places.push({
-        id: 'p-' + Date.now(),
-        name,
-        location: document.getElementById('place-location').value.trim(),
-        status: document.getElementById('place-status').value,
-        hours: document.getElementById('place-hours').value.trim()
-      });
-      document.getElementById('place-name').value = '';
-      document.getElementById('place-location').value = '';
-      document.getElementById('place-hours').value = '';
-      saveState();
-      renderPlaces();
+      state.places.push({ id: 'p-' + Date.now(), name, location: document.getElementById('place-location').value.trim() });
+      saveState(); renderPlaces();
     };
-
     document.getElementById('btn-export-json').onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'lifeos_backup.json';
-      a.click();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'lifeos_backup.json'; a.click();
     };
-
     document.getElementById('btn-import-json-trigger').onclick = () => document.getElementById('input-import-json').click();
     document.getElementById('input-import-json').onchange = e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          state = Object.assign(defaultState(), JSON.parse(reader.result));
-          saveState();
-          renderAll();
-        } catch {}
-      };
-      reader.readAsText(file);
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { state = Object.assign(defaultState(), JSON.parse(r.result)); saveState(); renderAll(); } catch {} };
+      r.readAsText(f);
     };
-
     document.getElementById('btn-pwa-modal').onclick = () => document.getElementById('pwa-modal').classList.add('open');
-    document.getElementById('btn-install-pwa').onclick = async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById('btn-install-pwa').style.display = 'none';
-    };
     document.getElementById('btn-download-manifest').onclick = () => {
-      const blob = new Blob([JSON.stringify(MANIFEST_OBJ, null, 2)], { type: 'application/manifest+json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'manifest.json';
-      a.click();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(MANIFEST_OBJ, null, 2)], { type: 'application/manifest+json' }));
+      a.download = 'manifest.json'; a.click();
     };
     document.getElementById('btn-download-sw').onclick = () => {
-      const blob = new Blob([SW_CODE], { type: 'application/javascript' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'sw.js';
-      a.click();
+      a.href = URL.createObjectURL(new Blob([SW_CODE], { type: 'application/javascript' }));
+      a.download = 'sw.js'; a.click();
     };
-
     document.getElementById('btn-startup-modal').onclick = () => document.getElementById('startup-modal').classList.add('open');
     document.getElementById('btn-download-bat').onclick = () => {
-      const target = location.href.startsWith('file://') ? `"${location.href}"` : `"%USERPROFILE%\\Desktop\\index.html"`;
-      const bat = `@echo off\r\nstart "" ${target}\r\n`;
-      const blob = new Blob([bat], { type: 'application/octet-stream' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'start_LifeOS.bat';
-      a.click();
+      a.href = URL.createObjectURL(new Blob(['@echo off\r\nstart "" "%USERPROFILE%\\Desktop\\index.html"\r\n'], { type: 'application/octet-stream' }));
+      a.download = 'start_LifeOS.bat'; a.click();
     };
 
-    switchPage(state.activePage || 'diary');
+    switchPage(state.activePage || 'finance');
   </script>
 </body>
 </html>
