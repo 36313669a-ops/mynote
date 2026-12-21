@@ -262,8 +262,16 @@
     }
 
     textarea { min-height: 130px; resize: vertical; line-height: 1.65; }
-    .row-inline { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .row-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
     .row-inline input, .row-inline select { margin-bottom: 0; }
+
+    .bank-account-row {
+      border: 1.5px solid var(--line-soft);
+      border-radius: 12px;
+      background: var(--bg-tint);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
 
     .diary-list-item {
       display: flex;
@@ -758,12 +766,22 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lifeos_offline_v7_multibank_savings';
+    const STORAGE_KEY = 'lifeos_offline_v8_bank_custom_name';
     const AI_KEY_STORAGE = 'lifeos_gemini_api_key';
 
     const BANK_PRESETS = [
-      '臺灣銀行', '玉山銀行', '國泰世華', '中國信託', '富邦銀行',
-      '台新 Richart', 'LINE Bank', '永豐銀行', '郵局', '其他'
+      '第一銀行',
+      '玉山銀行',
+      '新光銀行',
+      '郵局',
+      '臺灣銀行',
+      '國泰世華',
+      '中國信託',
+      '富邦銀行',
+      '台新 Richart',
+      'LINE Bank',
+      '永豐銀行',
+      '其他'
     ];
 
     const MANIFEST_OBJ = {
@@ -840,7 +858,7 @@ self.addEventListener('fetch', (e) => {
           salary: 0,
           savings: 0,
           bankAccounts: [
-            { id: 'bank-1', bank: '臺灣銀行', label: '薪轉戶', balance: 0 }
+            { id: 'bank-1', bank: '第一銀行', customBankName: '', label: '薪轉戶', balance: 0 }
           ],
           fixedExpenses: [{ name: '房租', amount: 0 }],
           categories: [
@@ -856,9 +874,48 @@ self.addEventListener('fetch', (e) => {
 
     let state = loadState();
 
+    function normalizeBankAccount(acc) {
+      const rawBank = (acc?.bank || '第一銀行').trim();
+      const isPreset = BANK_PRESETS.includes(rawBank);
+      if (rawBank === '其他') {
+        return {
+          id: acc.id || ('bank-' + Date.now()),
+          bank: '其他',
+          customBankName: (acc.customBankName || '').trim(),
+          label: acc.label || '',
+          balance: Number(acc.balance || 0)
+        };
+      }
+      if (!isPreset) {
+        return {
+          id: acc.id || ('bank-' + Date.now()),
+          bank: '其他',
+          customBankName: rawBank,
+          label: acc.label || '',
+          balance: Number(acc.balance || 0)
+        };
+      }
+      return {
+        id: acc.id || ('bank-' + Date.now()),
+        bank: rawBank,
+        customBankName: (acc.customBankName || '').trim(),
+        label: acc.label || '',
+        balance: Number(acc.balance || 0)
+      };
+    }
+
+    function getEffectiveBankName(acc) {
+      if ((acc?.bank || '') === '其他') {
+        const custom = (acc?.customBankName || '').trim();
+        return custom || '其他（未填寫）';
+      }
+      return (acc?.bank || '其他').trim() || '其他';
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('lifeos_offline_v7_multibank_savings')
           || localStorage.getItem('lifeos_offline_v6_ai_budget')
           || localStorage.getItem('lifeos_offline_v5_ime_safe_pwa')
           || localStorage.getItem('lifeos_offline_v4_budget_illustration');
@@ -871,7 +928,9 @@ self.addEventListener('fetch', (e) => {
         if (!Array.isArray(merged.budget.categories) || !merged.budget.categories.length) merged.budget.categories = base.budget.categories;
         if (!Array.isArray(merged.budget.bankAccounts) || !merged.budget.bankAccounts.length) {
           const legacySavings = Number(merged.budget.savings || 0);
-          merged.budget.bankAccounts = [{ id: 'bank-migrated', bank: '臺灣銀行', label: '主帳戶', balance: legacySavings }];
+          merged.budget.bankAccounts = [{ id: 'bank-migrated', bank: '第一銀行', customBankName: '', label: '主帳戶', balance: legacySavings }];
+        } else {
+          merged.budget.bankAccounts = merged.budget.bankAccounts.map(normalizeBankAccount);
         }
         if (!Array.isArray(merged.diaries) || !merged.diaries.length) merged.diaries = base.diaries;
         merged.selectedDiaryId = merged.selectedDiaryId || merged.diaries[0].id;
@@ -912,11 +971,10 @@ self.addEventListener('fetch', (e) => {
       const salary = Number(b.salary || 0);
       const fixedTotal = (b.fixedExpenses || []).reduce((s, x) => s + Number(x.amount || 0), 0);
 
-      // 銀行存款統計
       const bankTotalsMap = {};
       let bankTotal = 0;
       (b.bankAccounts || []).forEach(acc => {
-        const bankName = (acc.bank || '其他').trim() || '其他';
+        const bankName = getEffectiveBankName(acc);
         const bal = Number(acc.balance || 0);
         bankTotalsMap[bankName] = (bankTotalsMap[bankName] || 0) + bal;
         bankTotal += bal;
@@ -939,18 +997,13 @@ self.addEventListener('fetch', (e) => {
       const inc = rows.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
       const exp = rows.filter(r => r.type !== 'income').reduce((s, r) => s + r.amount, 0);
 
-      // 本月可存金額：月薪 - 固定支出 - 日記生活支出（最低以 0 顯示，另保留 rawSavable 判斷透支）
       const rawSavable = salary - fixedTotal - exp;
-      const savableAmount = Math.max(0, rawSavable);
-
-      // 可供 AI 分配的生活預算：月薪 - 固定支出 - 已存銀行總額（若已存超過則以 0 為底）
       const allocatable = Math.max(0, salary - fixedTotal - bankTotal);
       const monthlyBalance = salary - fixedTotal - bankTotal - exp;
 
       return {
         b, salary, fixedTotal, bankTotal, bankTotalsMap,
-        savableAmount, rawSavable, allocatable,
-        rows, catSpent, inc, exp, monthlyBalance
+        rawSavable, allocatable, rows, catSpent, inc, exp, monthlyBalance
       };
     }
 
@@ -1104,24 +1157,32 @@ self.addEventListener('fetch', (e) => {
         btn.onclick = () => { t.b.fixedExpenses.splice(Number(btn.dataset.delFx), 1); saveState(); renderFinance(); };
       });
 
-      // 多銀行存款帳戶
+      // 多銀行存款帳戶（含「其他」自訂銀行名稱欄位）
       const bankBox = document.getElementById('bank-account-rows');
       bankBox.innerHTML = (t.b.bankAccounts || []).map((acc, i) => {
-        const opts = Array.from(new Set([...BANK_PRESETS, acc.bank || '臺灣銀行']));
+        const isOther = (acc.bank || '第一銀行') === '其他';
         return `
-          <div class="row-inline">
-            <select data-bk-i="${i}" data-bk-f="bank" style="width:155px;">
-              ${opts.map(bn => `<option value="${esc(bn)}" ${(acc.bank || '臺灣銀行') === bn ? 'selected' : ''}>${esc(bn)}</option>`).join('')}
-            </select>
-            <input type="text" placeholder="帳戶備註（如薪轉、活存）" value="${esc(acc.label || '')}" data-bk-i="${i}" data-bk-f="label" />
-            <input type="number" placeholder="存款金額" value="${Number(acc.balance || 0)}" data-bk-i="${i}" data-bk-f="balance" style="width:140px;" />
-            <button type="button" class="btn btn-accent btn-sm" data-del-bk="${i}">刪</button>
+          <div class="bank-account-row">
+            <div class="row-inline">
+              <select data-bk-i="${i}" data-bk-f="bank" style="width:155px;">
+                ${BANK_PRESETS.map(bn => `<option value="${esc(bn)}" ${(acc.bank || '第一銀行') === bn ? 'selected' : ''}>${esc(bn)}</option>`).join('')}
+              </select>
+              <input type="text" placeholder="帳戶備註（如薪轉、活存）" value="${esc(acc.label || '')}" data-bk-i="${i}" data-bk-f="label" style="flex:1;min-width:140px;" />
+              <input type="number" placeholder="存款金額" value="${Number(acc.balance || 0)}" data-bk-i="${i}" data-bk-f="balance" style="width:140px;" />
+              <button type="button" class="btn btn-accent btn-sm" data-del-bk="${i}">刪</button>
+            </div>
+            <div class="row-inline" data-custom-bank-wrap="${i}" style="display:${isOther ? 'flex' : 'none'};margin-top:8px;margin-bottom:0;">
+              <input type="text" placeholder="請填寫其他銀行名稱（例如：華南銀行、聯邦銀行）" value="${esc(acc.customBankName || '')}" data-bk-i="${i}" data-bk-f="customBankName" />
+            </div>
           </div>
         `;
       }).join('');
       bankBox.querySelectorAll('select').forEach(sel => {
         sel.onchange = () => {
-          t.b.bankAccounts[Number(sel.dataset.bkI)].bank = sel.value;
+          const idx = Number(sel.dataset.bkI);
+          t.b.bankAccounts[idx].bank = sel.value;
+          const wrap = bankBox.querySelector(`[data-custom-bank-wrap="${idx}"]`);
+          if (wrap) wrap.style.display = sel.value === '其他' ? 'flex' : 'none';
           saveState(); renderFinanceSummaryOnly();
         };
       });
@@ -1137,7 +1198,7 @@ self.addEventListener('fetch', (e) => {
         btn.onclick = () => {
           t.b.bankAccounts.splice(Number(btn.dataset.delBk), 1);
           if (!t.b.bankAccounts.length) {
-            t.b.bankAccounts.push({ id: 'bank-' + Date.now(), bank: '臺灣銀行', label: '主帳戶', balance: 0 });
+            t.b.bankAccounts.push({ id: 'bank-' + Date.now(), bank: '第一銀行', customBankName: '', label: '主帳戶', balance: 0 });
           }
           saveState(); renderFinance();
         };
@@ -1259,7 +1320,7 @@ self.addEventListener('fetch', (e) => {
     bindImeSafeInput(document.getElementById('budget-salary'), val => { state.budget.salary = Number(val || 0); saveState(); renderFinanceSummaryOnly(); });
     document.getElementById('btn-add-fixed-expense').onclick = () => { state.budget.fixedExpenses.push({ name: '', amount: 0 }); saveState(); renderFinance(); };
     document.getElementById('btn-add-bank-account').onclick = () => {
-      state.budget.bankAccounts.push({ id: 'bank-' + Date.now(), bank: '玉山銀行', label: '', balance: 0 });
+      state.budget.bankAccounts.push({ id: 'bank-' + Date.now(), bank: '玉山銀行', customBankName: '', label: '', balance: 0 });
       saveState(); renderFinance();
     };
     document.getElementById('btn-add-category-budget').onclick = () => { state.budget.categories.push({ name: '新類別', budget: 0 }); saveState(); renderFinance(); };
