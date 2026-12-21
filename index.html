@@ -310,13 +310,28 @@
     .progress-fill.warn { background: var(--ochre); }
     .progress-fill.over { background: var(--persimmon); }
 
-    .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-row-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
     .stat-box { border: 1.5px solid var(--line-soft); border-radius: 14px; background: var(--bg-card); padding: 14px 16px; box-shadow: var(--shadow-card); }
-    .stat-num { font-size: 24px; font-weight: 800; color: var(--ink); }
+    .stat-num { font-size: 22px; font-weight: 800; color: var(--ink); }
     .stat-label { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
 
     .media-preview { max-width: 100%; max-height: 220px; border-radius: 12px; border: 1.5px solid var(--line-soft); display: block; margin-top: 8px; }
     .category-budget-card { border: 1.5px solid var(--line-soft); border-radius: 12px; background: var(--bg-tint); padding: 12px 14px; }
+
+    .bank-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .bank-summary-item {
+      border: 1.5px solid var(--line-soft);
+      border-radius: 12px;
+      background: var(--bg-tint);
+      padding: 10px 12px;
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -345,10 +360,14 @@
 
     .muted { color: var(--ink-muted); font-size: 13px; }
 
+    @media (max-width: 1180px) {
+      .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
     @media (max-width: 1060px) {
       .app-shell { grid-template-columns: 1fr; height: auto; overflow: visible; }
       .sidebar { border-right: none; border-bottom: 1.5px solid var(--line-soft); }
-      .grid-3, .grid-2, .stat-row { grid-template-columns: 1fr; }
+      .grid-3, .grid-2, .stat-row, .stat-row-4 { grid-template-columns: 1fr; }
       .main-workspace { padding: 20px 18px 48px; }
     }
 
@@ -548,7 +567,7 @@
 
       <!-- 5. 書籍庫 -->
       <section class="page-view" id="page-books">
-        <div class="stat-row" id="book-stats"></div>
+        <div class="stat-row-4" id="book-stats"></div>
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">書籍庫（手動建檔）</h2>
@@ -560,7 +579,7 @@
 
       <!-- 6. 電影庫 -->
       <section class="page-view" id="page-movies">
-        <div class="stat-row" id="movie-stats"></div>
+        <div class="stat-row-4" id="movie-stats"></div>
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">電影庫（手動建檔）</h2>
@@ -604,11 +623,11 @@
 
         <div class="grid-2">
           <div class="card">
-            <div class="card-header"><h2 class="card-title">月薪與存款設定</h2></div>
+            <div class="card-header"><h2 class="card-title">月薪與可存金額設定</h2></div>
             <label for="budget-salary">一個月月薪</label>
             <input type="number" id="budget-salary" min="0" value="0" />
-            <label for="budget-savings">本月存款金額</label>
-            <input type="number" id="budget-savings" min="0" value="0" />
+            <label for="budget-savable">本月可存金額（月薪 - 固定支出 - 日記支出）</label>
+            <input type="number" id="budget-savable" readonly value="0" />
             <div class="muted" id="budget-fixed-total-text"></div>
           </div>
 
@@ -623,6 +642,15 @@
 
         <div class="card">
           <div class="card-header">
+            <h2 class="card-title">多銀行存款帳戶與統計</h2>
+            <button class="btn btn-primary btn-sm" id="btn-add-bank-account">新增銀行帳戶</button>
+          </div>
+          <div id="bank-account-rows"></div>
+          <div class="bank-summary-grid" id="bank-summary-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
             <h2 class="card-title">生活支出類別可用金額</h2>
             <div class="toolbar">
               <button class="btn btn-ochre btn-sm" id="btn-ai-allocate-budget">AI 自動分配</button>
@@ -631,12 +659,12 @@
             </div>
           </div>
           <div class="muted" id="ai-budget-status" style="margin-bottom:10px;">
-            會依「月薪 - 固定支出 - 本月存款」自動算各類別額度；未填 API Key 時使用本機智慧比例＋歷史記帳權重。
+            會依「月薪 - 固定支出 - 銀行存款合計」自動算各類別額度；未填 API Key 時使用本機智慧比例＋歷史記帳權重。
           </div>
           <div class="grid-2" id="category-budget-grid"></div>
         </div>
 
-        <div class="stat-row" id="finance-stats"></div>
+        <div class="stat-row-4" id="finance-stats"></div>
         <div class="card">
           <div class="card-header"><h2 class="card-title">日記收支明細</h2></div>
           <div id="finance-ledger-list"></div>
@@ -660,7 +688,7 @@
     </div>
   </div>
 
-  <!-- 書籍、電影、PWA、開機彈窗（與前版一致） -->
+  <!-- 書籍、電影、PWA、開機彈窗 -->
   <div class="modal-backdrop" id="book-modal">
     <div class="modal-panel">
       <div class="card-header"><h2 class="card-title">新增 / 編輯書籍</h2></div>
@@ -730,8 +758,13 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lifeos_offline_v6_ai_budget';
+    const STORAGE_KEY = 'lifeos_offline_v7_multibank_savings';
     const AI_KEY_STORAGE = 'lifeos_gemini_api_key';
+
+    const BANK_PRESETS = [
+      '臺灣銀行', '玉山銀行', '國泰世華', '中國信託', '富邦銀行',
+      '台新 Richart', 'LINE Bank', '永豐銀行', '郵局', '其他'
+    ];
 
     const MANIFEST_OBJ = {
       name: '烤地瓜個人使用 - LifeOS',
@@ -804,7 +837,11 @@ self.addEventListener('fetch', (e) => {
         monthly: { ym: new Date().toISOString().slice(0, 7), review: '' },
         plans: [], books: [], movies: [], places: [],
         budget: {
-          salary: 0, savings: 0,
+          salary: 0,
+          savings: 0,
+          bankAccounts: [
+            { id: 'bank-1', bank: '臺灣銀行', label: '薪轉戶', balance: 0 }
+          ],
           fixedExpenses: [{ name: '房租', amount: 0 }],
           categories: [
             { name: '餐飲', budget: 0 },
@@ -822,6 +859,7 @@ self.addEventListener('fetch', (e) => {
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('lifeos_offline_v6_ai_budget')
           || localStorage.getItem('lifeos_offline_v5_ime_safe_pwa')
           || localStorage.getItem('lifeos_offline_v4_budget_illustration');
         if (!raw) return defaultState();
@@ -831,6 +869,10 @@ self.addEventListener('fetch', (e) => {
         merged.budget = Object.assign(base.budget, parsed.budget || {});
         if (!Array.isArray(merged.budget.fixedExpenses)) merged.budget.fixedExpenses = base.budget.fixedExpenses;
         if (!Array.isArray(merged.budget.categories) || !merged.budget.categories.length) merged.budget.categories = base.budget.categories;
+        if (!Array.isArray(merged.budget.bankAccounts) || !merged.budget.bankAccounts.length) {
+          const legacySavings = Number(merged.budget.savings || 0);
+          merged.budget.bankAccounts = [{ id: 'bank-migrated', bank: '臺灣銀行', label: '主帳戶', balance: legacySavings }];
+        }
         if (!Array.isArray(merged.diaries) || !merged.diaries.length) merged.diaries = base.diaries;
         merged.selectedDiaryId = merged.selectedDiaryId || merged.diaries[0].id;
         return merged;
@@ -868,8 +910,19 @@ self.addEventListener('fetch', (e) => {
     function computeFinanceTotals() {
       const b = state.budget;
       const salary = Number(b.salary || 0);
-      const savings = Number(b.savings || 0);
       const fixedTotal = (b.fixedExpenses || []).reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      // 銀行存款統計
+      const bankTotalsMap = {};
+      let bankTotal = 0;
+      (b.bankAccounts || []).forEach(acc => {
+        const bankName = (acc.bank || '其他').trim() || '其他';
+        const bal = Number(acc.balance || 0);
+        bankTotalsMap[bankName] = (bankTotalsMap[bankName] || 0) + bal;
+        bankTotal += bal;
+      });
+      b.savings = bankTotal;
+
       const rows = [];
       const catSpent = {};
       state.diaries.forEach(d => {
@@ -882,14 +935,25 @@ self.addEventListener('fetch', (e) => {
           }
         });
       });
+
       const inc = rows.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
       const exp = rows.filter(r => r.type !== 'income').reduce((s, r) => s + r.amount, 0);
-      const allocatable = Math.max(0, salary - fixedTotal - savings);
-      const monthlyBalance = salary - fixedTotal - savings - exp;
-      return { b, salary, savings, fixedTotal, allocatable, rows, catSpent, inc, exp, monthlyBalance };
+
+      // 本月可存金額：月薪 - 固定支出 - 日記生活支出（最低以 0 顯示，另保留 rawSavable 判斷透支）
+      const rawSavable = salary - fixedTotal - exp;
+      const savableAmount = Math.max(0, rawSavable);
+
+      // 可供 AI 分配的生活預算：月薪 - 固定支出 - 已存銀行總額（若已存超過則以 0 為底）
+      const allocatable = Math.max(0, salary - fixedTotal - bankTotal);
+      const monthlyBalance = salary - fixedTotal - bankTotal - exp;
+
+      return {
+        b, salary, fixedTotal, bankTotal, bankTotalsMap,
+        savableAmount, rawSavable, allocatable,
+        rows, catSpent, inc, exp, monthlyBalance
+      };
     }
 
-    // 本機智慧分配（離線保底）
     function computeLocalSmartAllocation(categories, allocatable, catSpent) {
       const baseWeights = { '餐飲': 45, '交通': 15, '日用品': 18, '醫療': 10, '娛樂': 12 };
       const weights = categories.map(c => {
@@ -901,23 +965,21 @@ self.addEventListener('fetch', (e) => {
       });
       const sumW = weights.reduce((a, b) => a + b, 0) || 1;
       let assigned = 0;
-      const budgets = weights.map((w, idx) => {
+      return weights.map((w, idx) => {
         if (idx === weights.length - 1) return Math.max(0, allocatable - assigned);
         const val = Math.round((allocatable * w) / sumW / 100) * 100;
         assigned += val;
         return val;
       });
-      return budgets;
     }
 
-    // 優先呼叫 Gemini API，失敗或無 Key 則退回本機智慧分配
     async function runAiBudgetAllocation() {
       const t = computeFinanceTotals();
       const statusEl = document.getElementById('ai-budget-status');
       const cats = t.b.categories || [];
       if (!cats.length) return;
       if (t.allocatable <= 0) {
-        statusEl.textContent = '目前「月薪 - 固定支出 - 本月存款」小於或等於 0，請先確認薪資與存款設定。';
+        statusEl.textContent = '目前「月薪 - 固定支出 - 銀行存款合計」小於或等於 0，請先確認薪資與存款設定。';
         return;
       }
 
@@ -943,11 +1005,8 @@ self.addEventListener('fetch', (e) => {
           if (match) {
             const parsed = JSON.parse(match[0]);
             if (Array.isArray(parsed) && parsed.length === cats.length) {
-              parsed.forEach((item, i) => {
-                cats[i].budget = Math.max(0, Math.round(Number(item.budget || 0)));
-              });
-              saveState();
-              renderFinance();
+              parsed.forEach((item, i) => { cats[i].budget = Math.max(0, Math.round(Number(item.budget || 0))); });
+              saveState(); renderFinance();
               statusEl.textContent = `已由 Gemini AI 完成分配（總額 ${t.allocatable}）。`;
               return;
             }
@@ -957,26 +1016,51 @@ self.addEventListener('fetch', (e) => {
 
       const budgets = computeLocalSmartAllocation(cats, t.allocatable, t.catSpent);
       cats.forEach((c, i) => { c.budget = budgets[i]; });
-      saveState();
-      renderFinance();
+      saveState(); renderFinance();
       statusEl.textContent = `已依本機智慧比例＋歷史支出自動分配（可分配總額 ${t.allocatable}）。`;
+    }
+
+    function renderBankSummary(t) {
+      const entries = Object.entries(t.bankTotalsMap || {});
+      const box = document.getElementById('bank-summary-grid');
+      if (!box) return;
+      if (!entries.length) {
+        box.innerHTML = '<div class="muted">尚未新增銀行存款帳戶</div>';
+        return;
+      }
+      box.innerHTML = entries.map(([bankName, amt]) => `
+        <div class="bank-summary-item">
+          <div class="muted">${esc(bankName)}</div>
+          <div style="font-size:18px;font-weight:800;margin-top:2px;">${amt}</div>
+        </div>
+      `).join('');
     }
 
     function renderFinanceSummaryOnly() {
       const t = computeFinanceTotals();
-      document.getElementById('budget-fixed-total-text').textContent = `固定支出合計：${t.fixedTotal}／日記生活支出合計：${t.exp}／可分配生活預算：${t.allocatable}`;
+      const savableInput = document.getElementById('budget-savable');
+      if (savableInput) savableInput.value = t.rawSavable;
+
+      document.getElementById('budget-fixed-total-text').textContent =
+        `固定支出合計：${t.fixedTotal}／日記生活支出合計：${t.exp}／銀行存款合計：${t.bankTotal}`;
+
       document.getElementById('budget-summary-stats').innerHTML = `
         <div class="stat-box"><div class="stat-num">${t.salary}</div><div class="stat-label">一個月月薪</div></div>
         <div class="stat-box"><div class="stat-num">${t.fixedTotal}</div><div class="stat-label">固定支出合計</div></div>
-        <div class="stat-box"><div class="stat-num">${t.savings}</div><div class="stat-label">本月存款</div></div>
+        <div class="stat-box"><div class="stat-num">${t.bankTotal}</div><div class="stat-label">銀行存款合計</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:${t.rawSavable < 0 ? 'var(--persimmon)' : 'var(--cobalt)'};">${t.rawSavable}</div><div class="stat-label">本月可存金額</div></div>
         <div class="stat-box"><div class="stat-num" style="color:${t.monthlyBalance < 0 ? 'var(--persimmon)' : 'var(--moss)'};">${t.monthlyBalance}</div><div class="stat-label">一個月結餘</div></div>
       `;
+
+      renderBankSummary(t);
+
       document.getElementById('finance-stats').innerHTML = `
         <div class="stat-box"><div class="stat-num">${t.inc}</div><div class="stat-label">日記累計收入</div></div>
         <div class="stat-box"><div class="stat-num">${t.exp}</div><div class="stat-label">日記累計支出</div></div>
         <div class="stat-box"><div class="stat-num">${t.inc - t.exp}</div><div class="stat-label">日記收支差額</div></div>
         <div class="stat-box"><div class="stat-num">${t.rows.length}</div><div class="stat-label">帳目筆數</div></div>
       `;
+
       (t.b.categories || []).forEach((c, i) => {
         const card = document.querySelector(`[data-cb-card="${i}"]`);
         if (!card) return;
@@ -997,8 +1081,9 @@ self.addEventListener('fetch', (e) => {
     function renderFinance() {
       const t = computeFinanceTotals();
       document.getElementById('budget-salary').value = t.salary;
-      document.getElementById('budget-savings').value = t.savings;
+      document.getElementById('budget-savable').value = t.rawSavable;
 
+      // 固定支出
       const fixedBox = document.getElementById('fixed-expense-rows');
       fixedBox.innerHTML = (t.b.fixedExpenses || []).map((fx, i) => `
         <div class="row-inline">
@@ -1012,14 +1097,53 @@ self.addEventListener('fetch', (e) => {
           const idx = Number(inp.dataset.fxI);
           const f = inp.dataset.fxF;
           t.b.fixedExpenses[idx][f] = f === 'amount' ? Number(val || 0) : val;
-          saveState();
-          renderFinanceSummaryOnly();
+          saveState(); renderFinanceSummaryOnly();
         });
       });
       fixedBox.querySelectorAll('[data-del-fx]').forEach(btn => {
         btn.onclick = () => { t.b.fixedExpenses.splice(Number(btn.dataset.delFx), 1); saveState(); renderFinance(); };
       });
 
+      // 多銀行存款帳戶
+      const bankBox = document.getElementById('bank-account-rows');
+      bankBox.innerHTML = (t.b.bankAccounts || []).map((acc, i) => {
+        const opts = Array.from(new Set([...BANK_PRESETS, acc.bank || '臺灣銀行']));
+        return `
+          <div class="row-inline">
+            <select data-bk-i="${i}" data-bk-f="bank" style="width:155px;">
+              ${opts.map(bn => `<option value="${esc(bn)}" ${(acc.bank || '臺灣銀行') === bn ? 'selected' : ''}>${esc(bn)}</option>`).join('')}
+            </select>
+            <input type="text" placeholder="帳戶備註（如薪轉、活存）" value="${esc(acc.label || '')}" data-bk-i="${i}" data-bk-f="label" />
+            <input type="number" placeholder="存款金額" value="${Number(acc.balance || 0)}" data-bk-i="${i}" data-bk-f="balance" style="width:140px;" />
+            <button type="button" class="btn btn-accent btn-sm" data-del-bk="${i}">刪</button>
+          </div>
+        `;
+      }).join('');
+      bankBox.querySelectorAll('select').forEach(sel => {
+        sel.onchange = () => {
+          t.b.bankAccounts[Number(sel.dataset.bkI)].bank = sel.value;
+          saveState(); renderFinanceSummaryOnly();
+        };
+      });
+      bankBox.querySelectorAll('input').forEach(inp => {
+        bindImeSafeInput(inp, val => {
+          const idx = Number(inp.dataset.bkI);
+          const f = inp.dataset.bkF;
+          t.b.bankAccounts[idx][f] = f === 'balance' ? Number(val || 0) : val;
+          saveState(); renderFinanceSummaryOnly();
+        });
+      });
+      bankBox.querySelectorAll('[data-del-bk]').forEach(btn => {
+        btn.onclick = () => {
+          t.b.bankAccounts.splice(Number(btn.dataset.delBk), 1);
+          if (!t.b.bankAccounts.length) {
+            t.b.bankAccounts.push({ id: 'bank-' + Date.now(), bank: '臺灣銀行', label: '主帳戶', balance: 0 });
+          }
+          saveState(); renderFinance();
+        };
+      });
+
+      // 類別預算
       const catGrid = document.getElementById('category-budget-grid');
       catGrid.innerHTML = (t.b.categories || []).map((c, i) => {
         const budgetAmt = Number(c.budget || 0);
@@ -1044,8 +1168,7 @@ self.addEventListener('fetch', (e) => {
           const idx = Number(inp.dataset.cbI);
           const f = inp.dataset.cbF;
           t.b.categories[idx][f] = f === 'budget' ? Number(val || 0) : val;
-          saveState();
-          renderFinanceSummaryOnly();
+          saveState(); renderFinanceSummaryOnly();
         });
       });
       catGrid.querySelectorAll('[data-del-cb]').forEach(btn => {
@@ -1134,8 +1257,11 @@ self.addEventListener('fetch', (e) => {
     document.querySelectorAll('[data-close]').forEach(btn => { btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove('open'); });
 
     bindImeSafeInput(document.getElementById('budget-salary'), val => { state.budget.salary = Number(val || 0); saveState(); renderFinanceSummaryOnly(); });
-    bindImeSafeInput(document.getElementById('budget-savings'), val => { state.budget.savings = Number(val || 0); saveState(); renderFinanceSummaryOnly(); });
     document.getElementById('btn-add-fixed-expense').onclick = () => { state.budget.fixedExpenses.push({ name: '', amount: 0 }); saveState(); renderFinance(); };
+    document.getElementById('btn-add-bank-account').onclick = () => {
+      state.budget.bankAccounts.push({ id: 'bank-' + Date.now(), bank: '玉山銀行', label: '', balance: 0 });
+      saveState(); renderFinance();
+    };
     document.getElementById('btn-add-category-budget').onclick = () => { state.budget.categories.push({ name: '新類別', budget: 0 }); saveState(); renderFinance(); };
 
     document.getElementById('btn-ai-allocate-budget').onclick = runAiBudgetAllocation;
