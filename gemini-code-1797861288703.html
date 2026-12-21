@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#235FA4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <title>烤地瓜個人使用 - LifeOS 離線工作區</title>
+  <style>
+    :root {
+      --bg-paper: #F6F1E6;
+      --bg-card: #FFFDF8;
+      --bg-soft: #EFE8D8;
+      --bg-tint: #FBF7EE;
+      --ink: #2C211B;
+      --ink-muted: #6E6054;
+      --line: #3A2C23;
+      --line-soft: #D6CBB8;
+      --cobalt: #235FA4;
+      --persimmon: #D95B34;
+      --moss: #657F39;
+      --ochre: #C79A3B;
+      --shadow-card: 0 4px 0 #E5DCCB, 0 8px 20px rgba(44, 33, 27, 0.06);
+      --shadow-btn: 0 2px 0 var(--line);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 262px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      background: var(--bg-card);
+      border-right: 1.5px solid var(--line-soft);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .brand {
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: var(--bg-tint);
+      padding: 14px;
+      box-shadow: 0 3px 0 var(--line-soft);
+    }
+
+    .swatch-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .swatch-strip span {
+      height: 7px;
+      border-radius: 999px;
+      display: block;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .sticker-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1.5px dashed var(--line-soft);
+      border-radius: 12px;
+      background: var(--bg-tint);
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      padding: 0 8px;
+      margin-bottom: 4px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-soft);
+      border-color: var(--line-soft);
+    }
+
+    .nav-btn.active {
+      background: var(--cobalt);
+      color: #FFFDF8;
+      border-color: var(--line);
+      box-shadow: 0 2px 0 var(--line);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line-soft);
+    }
+
+    .plaid-bar {
+      height: 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line-soft);
+      background-color: var(--bg-tint);
+      background-image:
+        linear-gradient(90deg, rgba(217, 91, 52, 0.25) 50%, transparent 50%),
+        linear-gradient(rgba(35, 95, 164, 0.22) 50%, transparent 50%);
+      background-size: 12px 12px;
+    }
+
+    .main-workspace {
+      overflow-y: auto;
+      padding: 26px 34px 64px;
+      background-image: radial-gradient(rgba(58, 44, 35, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid var(--line-soft);
+    }
+
+    .page-heading {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg-card);
+      color: var(--ink);
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease;
+    }
+
+    .btn:hover { background: var(--bg-tint); }
+    .btn:active { transform: translateY(2px); box-shadow: none; }
+    .btn-primary { background: var(--cobalt); color: #FFFDF8; }
+    .btn-primary:hover { background: #1c4f8a; }
+    .btn-accent { background: var(--persimmon); color: #FFFDF8; }
+    .btn-accent:hover { background: #c14d29; }
+    .btn-moss { background: var(--moss); color: #FFFDF8; }
+    .btn-moss:hover { background: #556c2f; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 8px; box-shadow: none; }
+
+    .reminder-banner {
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: #FDF4DF;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 235px minmax(0, 1fr) 330px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--line-soft);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--bg-soft);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .pinned-card {
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      background: #FFFDF8;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+      background-image: radial-gradient(rgba(217, 91, 52, 0.14) 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--ink-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1.5px solid var(--line-soft);
+      border-radius: 10px;
+      background: var(--bg-tint);
+      color: var(--ink);
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 12px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cobalt);
+      background: #FFFDF8;
+    }
+
+    textarea { min-height: 130px; resize: vertical; line-height: 1.65; }
+
+    .row-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .row-inline input, .row-inline select { margin-bottom: 0; }
+
+    .diary-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: 1.5px solid var(--line-soft);
+      border-radius: 10px;
+      background: var(--bg-tint);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .diary-list-item.active {
+      background: var(--cobalt);
+      color: #FFFDF8;
+      border-color: var(--line);
+    }
+
+    .diary-list-item.active .btn-ghost-del {
+      color: #FFFDF8;
+      border-color: rgba(255, 253, 248, 0.55);
+    }
+
+    .btn-ghost-del {
+      background: transparent;
+      border: 1px solid var(--line-soft);
+      border-radius: 7px;
+      color: var(--ink-muted);
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost-del:hover {
+      background: var(--persimmon);
+      color: #FFFDF8;
+      border-color: var(--line);
+    }
+
+    .list-item {
+      border: 1.5px solid var(--line-soft);
+      border-radius: 12px;
+      background: var(--bg-tint);
+      padding: 11px 14px;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line-soft);
+      background: var(--bg-soft);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--moss);
+      border-radius: 999px;
+    }
+
+    .progress-fill.warn { background: var(--ochre); }
+    .progress-fill.over { background: var(--persimmon); }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      border: 1.5px solid var(--line-soft);
+      border-radius: 14px;
+      background: var(--bg-card);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--ink); }
+    .stat-label { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+    .media-preview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line-soft);
+      display: block;
+      margin-top: 8px;
+    }
+
+    .category-budget-card {
+      border: 1.5px solid var(--line-soft);
+      border-radius: 12px;
+      background: var(--bg-tint);
+      padding: 12px 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 33, 27, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      width: min(640px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 12px 32px rgba(44, 33, 27, 0.18);
+    }
+
+    .muted { color: var(--ink-muted); font-size: 13px; }
+
+    @media (max-width: 1060px) {
+      .app-shell { grid-template-columns: 1fr; height: auto; overflow: visible; }
+      .sidebar { border-right: none; border-bottom: 1.5px solid var(--line-soft); }
+      .grid-3, .grid-2, .stat-row { grid-template-columns: 1fr; }
+      .main-workspace { padding: 20px 18px 48px; }
+    }
+
+    @media print {
+      .sidebar, .topbar .toolbar, .reminder-banner, .no-print, .btn-ghost-del { display: none !important; }
+      .app-shell { display: block; height: auto; }
+      .main-workspace { padding: 0; overflow: visible; background: #FFFFFF; }
+      .card, .pinned-card, .stat-box { box-shadow: none; background: #FFFFFF; border-color: #CCC; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="swatch-strip" aria-hidden="true">
+          <span style="background:#657F39;"></span>
+          <span style="background:#C79A3B;"></span>
+          <span style="background:#235FA4;"></span>
+          <span style="background:#D95B34;"></span>
+          <span style="background:#6E6054;"></span>
+          <span style="background:#2C211B;"></span>
+        </div>
+        <div class="brand-row">
+          <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="34" height="34" rx="10" fill="#FFFDF8" stroke="#3A2C23" stroke-width="1.8"/>
+            <path d="M9.5 29C9.5 19.5 13.8 14.5 19 14.5C24.2 14.5 28.5 19.5 28.5 29" fill="#2C211B"/>
+            <circle cx="15.2" cy="21.5" r="1.8" fill="#FFFDF8"/>
+            <circle cx="22.8" cy="21.5" r="1.8" fill="#FFFDF8"/>
+            <path d="M19 14.5C19 10 22 7.5 25.5 8.5" stroke="#657F39" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="26.5" cy="8.8" r="2.6" fill="#D95B34"/>
+          </svg>
+          <div>
+            <div class="brand-title">烤地瓜個人使用</div>
+            <div class="brand-sub">LifeOS 手繪生活誌</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sticker-strip" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <rect x="5" y="13" width="16" height="9" rx="2" fill="#235FA4" stroke="#2C211B" stroke-width="1.6"/>
+          <path d="M13 13V6M13 10C10 7 8 8 8 10M13 9C16 6 18 7 18 9" stroke="#657F39" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="18.5" cy="7.5" r="2" fill="#D95B34"/>
+        </svg>
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <rect x="3" y="5" width="20" height="16" rx="2" fill="#FFFDF8" stroke="#2C211B" stroke-width="1.6"/>
+          <circle cx="13" cy="13" r="4.5" fill="#EFE8D8" stroke="#2C211B" stroke-width="1.4"/>
+          <path d="M13 9.5V16.5M9.5 13H16.5" stroke="#2C211B" stroke-width="1.2"/>
+        </svg>
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <rect x="4" y="15" width="18" height="7" fill="#C79A3B" stroke="#2C211B" stroke-width="1.6"/>
+          <path d="M8 15V10H18V15" stroke="#2C211B" stroke-width="1.6"/>
+          <circle cx="10" cy="8" r="2.2" fill="#D95B34"/>
+        </svg>
+      </div>
+
+      <div class="nav-label">工作區頁面</div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-btn active" data-page="diary">每日日記</button>
+        <button class="nav-btn" data-page="weekly">每週週記與醫師報告</button>
+        <button class="nav-btn" data-page="monthly">每月月記</button>
+        <button class="nav-btn" data-page="plans">年與月計畫總覽</button>
+        <button class="nav-btn" data-page="books">書籍庫與閱讀統計</button>
+        <button class="nav-btn" data-page="movies">電影庫與觀影統計</button>
+        <button class="nav-btn" data-page="places">想去的地方</button>
+        <button class="nav-btn" data-page="finance">理財記帳總覽</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn" id="btn-pwa-modal">PWA 安裝與檔案</button>
+        <button class="btn" id="btn-startup-modal">開機自動開啟設定</button>
+        <button class="btn" id="btn-export-json">匯出備份 (JSON)</button>
+        <button class="btn" id="btn-import-json-trigger">匯入還原 (JSON)</button>
+        <input type="file" id="input-import-json" accept=".json" style="display:none" />
+        <div class="plaid-bar" aria-hidden="true"></div>
+      </div>
+    </aside>
+
+    <main class="main-workspace">
+      <header class="topbar">
+        <h1 class="page-heading" id="page-heading">每日日記</h1>
+        <div class="toolbar">
+          <button class="btn btn-primary" id="btn-new-today-diary">今日日記</button>
+          <button class="btn btn-moss" id="btn-print-report">匯出醫師報告 (PDF)</button>
+        </div>
+      </header>
+
+      <div class="reminder-banner" id="reminder-banner" style="display:none;">
+        <div>
+          <strong>今日尚未建立日記</strong>
+          <div class="muted">可先記錄服藥、作息、閱讀或帳目即可，不需要寫出特定情緒。</div>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-primary" id="btn-banner-write">立即建立</button>
+          <button class="btn" id="btn-banner-dismiss">今日不再提醒</button>
+        </div>
+      </div>
+
+      <!-- 1. 每日日記 -->
+      <section class="page-view active" id="page-diary">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">日期紀錄</h2></div>
+            <button class="btn btn-primary" style="width:100%;margin-bottom:12px;" id="btn-add-diary">新增日期</button>
+            <div id="diary-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">當日內容</h2>
+              <button class="btn btn-accent btn-sm" id="btn-delete-current-diary">刪除這篇日記</button>
+            </div>
+            <label for="diary-date">日期</label>
+            <input type="date" id="diary-date" />
+
+            <label for="diary-note">客觀紀錄 / 事項</label>
+            <textarea id="diary-note" placeholder="記錄今天做了什麼、睡眠或身體狀況、想跟醫師提的觀察..."></textarea>
+
+            <label for="diary-image">上傳圖片</label>
+            <input type="file" id="diary-image" accept="image/*" />
+            <img id="diary-image-preview" class="media-preview" style="display:none;" alt="日記圖片預覽" />
+            <button class="btn btn-sm" id="btn-clear-diary-image" style="margin-top:8px;">移除圖片</button>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">服藥紀錄</h2></div>
+              <div id="med-rows"></div>
+              <button class="btn btn-sm" id="btn-add-med">新增藥品</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">當日收支</h2></div>
+              <div id="ledger-rows"></div>
+              <button class="btn btn-sm" id="btn-add-ledger">新增帳目</button>
+              <div class="muted" id="diary-ledger-summary" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">當日關聯書影</h2></div>
+              <label for="diary-book-select">閱讀書籍</label>
+              <select id="diary-book-select"></select>
+              <label for="diary-movie-select">觀看電影</label>
+              <select id="diary-movie-select"></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 每週週記與醫師報告 -->
+      <section class="page-view" id="page-weekly">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">每週週記與門診摘要</h2></div>
+          <div class="grid-2">
+            <div>
+              <label for="weekly-range">週次區間標籤</label>
+              <input type="text" id="weekly-range" placeholder="例如：2026-12-14 ~ 2026-12-20" />
+              <label for="weekly-notes">本週重點 / 醫師諮詢提問</label>
+              <textarea id="weekly-notes" placeholder="列出睡眠變化、漏服或副作用、生活事件、想確認的劑量或議題..."></textarea>
+            </div>
+            <div>
+              <h3 style="margin:0 0 8px;">系統彙整（近 7 筆日記）</h3>
+              <div id="weekly-auto-summary" class="list-item"></div>
+              <button class="btn btn-primary" id="btn-refresh-weekly">重新彙整</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 每月月記 -->
+      <section class="page-view" id="page-monthly">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">每月月記</h2></div>
+          <label for="monthly-ym">月份</label>
+          <input type="text" id="monthly-ym" placeholder="YYYY-MM" />
+          <label for="monthly-review">本月回顧</label>
+          <textarea id="monthly-review"></textarea>
+          <div id="monthly-pinned-plans"></div>
+        </div>
+      </section>
+
+      <!-- 4. 年與月計畫總覽 -->
+      <section class="page-view" id="page-plans">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">匯入計畫 (Excel / CSV)</h2></div>
+          <div class="toolbar">
+            <input type="file" id="plan-file-input" accept=".csv,.xlsx,.xls" style="max-width:320px;margin-bottom:0;" />
+            <button class="btn" id="btn-download-plan-template">下載 CSV 範本</button>
+          </div>
+          <p class="muted" style="margin-top:10px;">欄位格式：<code>year,month,title,category,status</code>（月份輸入 1~12，系統會自動將當月置頂）。</p>
+        </div>
+
+        <div class="pinned-card">
+          <div class="card-header"><h2 class="card-title">當月置頂計畫</h2></div>
+          <div id="current-month-plans"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">年度與各月計畫清單</h2></div>
+          <div id="all-plans-list"></div>
+        </div>
+      </section>
+
+      <!-- 5. 書籍庫 -->
+      <section class="page-view" id="page-books">
+        <div class="stat-row" id="book-stats"></div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">書籍庫（手動建檔）</h2>
+            <button class="btn btn-primary" id="btn-open-book-modal">新增書籍</button>
+          </div>
+          <div class="grid-2" id="books-grid"></div>
+        </div>
+      </section>
+
+      <!-- 6. 電影庫 -->
+      <section class="page-view" id="page-movies">
+        <div class="stat-row" id="movie-stats"></div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">電影庫（手動建檔）</h2>
+            <button class="btn btn-primary" id="btn-open-movie-modal">新增電影</button>
+          </div>
+          <div class="grid-2" id="movies-grid"></div>
+        </div>
+      </section>
+
+      <!-- 7. 想去的地方 -->
+      <section class="page-view" id="page-places">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">新增想去的地方</h2></div>
+          <div class="grid-2">
+            <div>
+              <label for="place-name">地點名稱</label>
+              <input type="text" id="place-name" />
+              <label for="place-location">地點定位 / 地址或座標</label>
+              <input type="text" id="place-location" />
+            </div>
+            <div>
+              <label for="place-status">營業狀況</label>
+              <select id="place-status">
+                <option value="營業中">營業中</option>
+                <option value="休息中">休息中</option>
+                <option value="暫停營業">暫停營業</option>
+                <option value="待確認">待確認</option>
+              </select>
+              <label for="place-hours">營業時間</label>
+              <input type="text" id="place-hours" placeholder="例如：10:00 - 20:00" />
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-add-place">加入清單</button>
+        </div>
+        <div class="grid-2" id="places-grid"></div>
+      </section>
+
+      <!-- 8. 理財記帳總覽 + 預算管理 -->
+      <section class="page-view" id="page-finance">
+        <div class="stat-row" id="budget-summary-stats"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">月薪與存款設定</h2></div>
+            <label for="budget-salary">一個月月薪</label>
+            <input type="number" id="budget-salary" min="0" value="0" />
+            <label for="budget-savings">本月存款金額</label>
+            <input type="number" id="budget-savings" min="0" value="0" />
+            <div class="muted" id="budget-fixed-total-text"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">固定支出清單</h2>
+              <button class="btn btn-sm" id="btn-add-fixed-expense">新增固定支出</button>
+            </div>
+            <div id="fixed-expense-rows"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">生活支出類別可用金額</h2>
+            <button class="btn btn-sm" id="btn-add-category-budget">新增類別</button>
+          </div>
+          <div class="grid-2" id="category-budget-grid"></div>
+        </div>
+
+        <div class="stat-row" id="finance-stats"></div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">日記收支明細</h2></div>
+          <div id="finance-ledger-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 書籍彈窗 -->
+  <div class="modal-backdrop" id="book-modal">
+    <div class="modal-panel">
+      <div class="card-header"><h2 class="card-title" id="book-modal-title">新增 / 編輯書籍</h2></div>
+      <input type="hidden" id="book-id" />
+      <label for="book-title">書名</label>
+      <input type="text" id="book-title" />
+      <label for="book-author">作者</label>
+      <input type="text" id="book-author" />
+      <label for="book-publisher">出版資訊</label>
+      <input type="text" id="book-publisher" placeholder="出版社 / 年份 / 版次" />
+      <label for="book-type">類型</label>
+      <select id="book-type">
+        <option value="小說">小說（心得）</option>
+        <option value="工具書">工具書（收穫）</option>
+      </select>
+      <label for="book-cover-file">本機封面圖片</label>
+      <input type="file" id="book-cover-file" accept="image/*" />
+      <label for="book-cover-url">封面網址</label>
+      <input type="text" id="book-cover-url" placeholder="可貼上圖片網址或留空" />
+      <div class="grid-2">
+        <div>
+          <label for="book-current-page">目前頁數</label>
+          <input type="number" id="book-current-page" min="0" value="0" />
+        </div>
+        <div>
+          <label for="book-total-pages">總頁數</label>
+          <input type="number" id="book-total-pages" min="0" value="0" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="book-progress">閱讀進度 (%)</label>
+          <input type="number" id="book-progress" min="0" max="100" value="0" />
+        </div>
+        <div>
+          <label for="book-minutes">累計閱讀時長（分鐘）</label>
+          <input type="number" id="book-minutes" min="0" value="0" />
+        </div>
+      </div>
+      <label class="row-inline">
+        <input type="checkbox" id="book-finished" style="width:auto;margin:0;" />
+        <span>是否完讀</span>
+      </label>
+      <label for="book-qa" id="book-qa-label">引導式問答：心得 / 收穫</label>
+      <textarea id="book-qa" placeholder="小說：哪個段落或角色讓你停下來？
+工具書：今天能直接套用的一個做法是什麼？"></textarea>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="btn-save-book">儲存</button>
+        <button class="btn" data-close="book-modal">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 電影彈窗 -->
+  <div class="modal-backdrop" id="movie-modal">
+    <div class="modal-panel">
+      <div class="card-header"><h2 class="card-title">新增 / 編輯電影</h2></div>
+      <input type="hidden" id="movie-id" />
+      <label for="movie-title">片名</label>
+      <input type="text" id="movie-title" />
+      <label for="movie-director">導演 / 年份</label>
+      <input type="text" id="movie-director" />
+      <label for="movie-genre">類型</label>
+      <input type="text" id="movie-genre" />
+      <label for="movie-status">觀看狀態</label>
+      <select id="movie-status">
+        <option value="已看完">已看完</option>
+        <option value="觀看中">觀看中</option>
+        <option value="待看">待看</option>
+      </select>
+      <label for="movie-qa">引導式問答：觀影紀錄</label>
+      <textarea id="movie-qa" placeholder="敘事節奏、印象最深的一幕、與目前生活的對照..."></textarea>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="btn-save-movie">儲存</button>
+        <button class="btn" data-close="movie-modal">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA 彈窗 -->
+  <div class="modal-backdrop" id="pwa-modal">
+    <div class="modal-panel">
+      <div class="card-header"><h2 class="card-title">PWA 安裝與檔案</h2></div>
+      <p class="muted">放上 HTTPS 或 localhost 後，瀏覽器可「安裝應用程式 / 加入主畫面」。若要正式部署，可下載下方兩個檔案與此 HTML 放在同一資料夾（檔名建議 <code>index.html</code>）。</p>
+      <div class="list-item" id="pwa-status-text">狀態檢查中...</div>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="btn-install-pwa" style="display:none;">安裝 LifeOS</button>
+        <button class="btn" id="btn-download-manifest">下載 manifest.json</button>
+        <button class="btn" id="btn-download-sw">下載 sw.js</button>
+        <button class="btn" data-close="pwa-modal">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 開機自動開啟設定彈窗 -->
+  <div class="modal-backdrop" id="startup-modal">
+    <div class="modal-panel">
+      <div class="card-header"><h2 class="card-title">開機自動開啟設定</h2></div>
+      <p class="muted">Windows 可下載 .bat 放入 <code>shell:startup</code>；macOS 可將瀏覽器或捷徑加入「登入項目」。</p>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="btn-download-bat">下載 Windows 開機腳本 (.bat)</button>
+        <button class="btn" data-close="startup-modal">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lifeos_offline_v5_ime_safe_pwa';
+
+    const MANIFEST_OBJ = {
+      name: '烤地瓜個人使用 - LifeOS',
+      short_name: 'LifeOS',
+      description: '個人生活、閱讀觀影、預算管理與門診紀錄離線工作區',
+      start_url: './index.html',
+      scope: './',
+      display: 'standalone',
+      orientation: 'any',
+      background_color: '#F6F1E6',
+      theme_color: '#235FA4',
+      icons: [
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23FFFDF8' stroke='%233A2C23' stroke-width='10'/%3E%3Cpath d='M42 154C42 102 65 74 96 74C127 74 150 102 150 154Z' fill='%232C211B'/%3E%3Ccircle cx='76' cy='112' r='9' fill='%23FFFDF8'/%3E%3Ccircle cx='116' cy='112' r='9' fill='%23FFFDF8'/%3E%3Cpath d='M96 74C96 48 114 34 134 40' fill='none' stroke='%23657F39' stroke-width='11' stroke-linecap='round'/%3E%3Ccircle cx='140' cy='42' r='13' fill='%23D95B34'/%3E%3C/svg%3E",
+          sizes: '192x192',
+          type: 'image/svg+xml',
+          purpose: 'any'
+        },
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23FFFDF8'/%3E%3Crect x='24' y='24' width='464' height='464' rx='76' fill='none' stroke='%233A2C23' stroke-width='20'/%3E%3Cpath d='M112 410C112 272 174 198 256 198C338 198 400 272 400 410Z' fill='%232C211B'/%3E%3Ccircle cx='202' cy='298' r='24' fill='%23FFFDF8'/%3E%3Ccircle cx='310' cy='298' r='24' fill='%23FFFDF8'/%3E%3Cpath d='M256 198C256 128 304 92 358 108' fill='none' stroke='%23657F39' stroke-width='28' stroke-linecap='round'/%3E%3Ccircle cx='374' cy='112' r='34' fill='%23D95B34'/%3E%3C/svg%3E",
+          sizes: '512x512',
+          type: 'image/svg+xml',
+          purpose: 'any maskable'
+        }
+      ]
+    };
+
+    const SW_CODE = `const CACHE_NAME = 'lifeos-pwa-v1';
+const CORE_ASSETS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});
+`;
+
+    // 掛載 PWA manifest 與 Service Worker（file:// 下安全略過 SW）
+    (function setupPwa() {
+      try {
+        const manifestBlob = new Blob([JSON.stringify(MANIFEST_OBJ)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+      } catch {}
+
+      const statusEl = document.getElementById('pwa-status-text');
+      const canUseSw = 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+      if (canUseSw) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => { if (statusEl) statusEl.textContent = 'Service Worker 已啟用（支援離線快取與安裝）。'; })
+          .catch(() => { if (statusEl) statusEl.textContent = '尚未偵測到同目錄 sw.js，可點擊下方按鈕下載部署。'; });
+      } else if (statusEl) {
+        statusEl.textContent = '目前為本機檔案模式（file://），瀏覽器不會註冊 Service Worker；放上 HTTPS 後即可安裝。';
+      }
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+
+    const makeEmptyDiary = (dateStr) => ({
+      id: 'd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      date: dateStr,
+      note: '',
+      image: '',
+      meds: [{ name: '', dose: '', time: '' }],
+      ledger: [{ item: '', category: '餐飲', amount: 0, type: 'expense' }],
+      bookId: '',
+      movieId: ''
+    });
+
+    const defaultState = () => {
+      const first = makeEmptyDiary(new Date().toISOString().slice(0, 10));
+      return {
+        activePage: 'diary',
+        dismissedReminderDate: '',
+        diaries: [first],
+        selectedDiaryId: first.id,
+        weekly: { range: '', notes: '' },
+        monthly: { ym: new Date().toISOString().slice(0, 7), review: '' },
+        plans: [],
+        books: [],
+        movies: [],
+        places: [],
+        budget: {
+          salary: 0,
+          savings: 0,
+          fixedExpenses: [{ name: '房租', amount: 0 }],
+          categories: [
+            { name: '餐飲', budget: 0 },
+            { name: '交通', budget: 0 },
+            { name: '日用品', budget: 0 },
+            { name: '醫療', budget: 0 },
+            { name: '娛樂', budget: 0 }
+          ]
+        }
+      };
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('lifeos_offline_v4_budget_illustration')
+          || localStorage.getItem('lifeos_offline_v3_no_mood_no_pdf_import');
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        const merged = Object.assign(base, parsed);
+        merged.budget = Object.assign(base.budget, parsed.budget || {});
+        if (!Array.isArray(merged.budget.fixedExpenses)) merged.budget.fixedExpenses = base.budget.fixedExpenses;
+        if (!Array.isArray(merged.budget.categories) || merged.budget.categories.length === 0) {
+          merged.budget.categories = base.budget.categories;
+        }
+        if (!Array.isArray(merged.diaries) || merged.diaries.length === 0) {
+          merged.diaries = base.diaries;
+        }
+        merged.selectedDiaryId = merged.selectedDiaryId || merged.diaries[0].id;
+        return merged;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function esc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    // 防止中文注音/選字組字期間被重繪中斷
+    function bindImeSafeInput(el, onCommit) {
+      let composing = false;
+      el.addEventListener('compositionstart', () => { composing = true; });
+      el.addEventListener('compositionend', () => {
+        composing = false;
+        onCommit(el.value);
+      });
+      el.addEventListener('input', () => {
+        if (composing) return;
+        onCommit(el.value);
+      });
+    }
+
+    function switchPage(page) {
+      state.activePage = page;
+      saveState();
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('active', v.id === 'page-' + page));
+      const activeBtn = document.querySelector(`.nav-btn[data-page="${page}"]`);
+      document.getElementById('page-heading').textContent = activeBtn ? activeBtn.textContent : 'LifeOS';
+      renderAll();
+    }
+
+    function currentDiary() {
+      return state.diaries.find(d => d.id === state.selectedDiaryId) || state.diaries[0];
+    }
+
+    function deleteDiaryById(id) {
+      const target = state.diaries.find(d => d.id === id);
+      if (!target) return;
+      const label = target.date || '未定日期';
+      if (!window.confirm(`確定要刪除 ${label} 的日記與其內容嗎？`)) return;
+
+      state.diaries = state.diaries.filter(d => d.id !== id);
+      if (state.diaries.length === 0) {
+        const fresh = makeEmptyDiary(new Date().toISOString().slice(0, 10));
+        state.diaries = [fresh];
+        state.selectedDiaryId = fresh.id;
+      } else if (state.selectedDiaryId === id) {
+        const sorted = [...state.diaries].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        state.selectedDiaryId = sorted[0].id;
+      }
+      saveState();
+      renderDiary();
+      renderReminder();
+      renderFinanceSummaryOnly();
+    }
+
+    function renderReminder() {
+      const today = new Date().toISOString().slice(0, 10);
+      const hasToday = state.diaries.some(d => d.date === today);
+      const dismissed = state.dismissedReminderDate === today;
+      document.getElementById('reminder-banner').style.display = (!hasToday && !dismissed) ? 'flex' : 'none';
+    }
+
+    function renderDiary() {
+      const list = document.getElementById('diary-list');
+      const sorted = [...state.diaries].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      list.innerHTML = sorted.map(d => `
+        <div class="diary-list-item ${d.id === state.selectedDiaryId ? 'active' : ''}" data-diary-id="${d.id}">
+          <span><strong>${esc(d.date || '未定日期')}</strong></span>
+          <button type="button" class="btn-ghost-del" data-del-diary="${d.id}" title="刪除此日記">刪除</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-diary-id]').forEach(el => {
+        el.onclick = () => {
+          state.selectedDiaryId = el.dataset.diaryId;
+          saveState();
+          renderDiary();
+        };
+      });
+      list.querySelectorAll('[data-del-diary]').forEach(btn => {
+        btn.onclick = ev => {
+          ev.stopPropagation();
+          deleteDiaryById(btn.dataset.delDiary);
+        };
+      });
+
+      const d = currentDiary();
+      document.getElementById('diary-date').value = d.date || '';
+      document.getElementById('diary-note').value = d.note || '';
+
+      const img = document.getElementById('diary-image-preview');
+      if (d.image) {
+        img.src = d.image;
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+
+      const medContainer = document.getElementById('med-rows');
+      medContainer.innerHTML = (d.meds || []).map((m, i) => `
+        <div class="row-inline">
+          <input type="text" placeholder="藥名" value="${esc(m.name)}" data-med-i="${i}" data-med-f="name" />
+          <input type="text" placeholder="劑量" value="${esc(m.dose)}" data-med-i="${i}" data-med-f="dose" />
+          <input type="text" placeholder="時間" value="${esc(m.time)}" data-med-i="${i}" data-med-f="time" />
+          <button type="button" class="btn btn-accent btn-sm" data-del-med="${i}">刪</button>
+        </div>
+      `).join('');
+      medContainer.querySelectorAll('input').forEach(inp => {
+        bindImeSafeInput(inp, val => {
+          d.meds[inp.dataset.medI][inp.dataset.medF] = val;
+          saveState();
+        });
+      });
+      medContainer.querySelectorAll('[data-del-med]').forEach(btn => {
+        btn.onclick = () => {
+          d.meds.splice(Number(btn.dataset.delMed), 1);
+          saveState();
+          renderDiary();
+        };
+      });
+
+      const catNames = (state.budget.categories || []).map(c => c.name || '其他');
+      const ledgerContainer = document.getElementById('ledger-rows');
+      ledgerContainer.innerHTML = (d.ledger || []).map((l, i) => {
+        const curCat = l.category || catNames[0] || '其他';
+        const opts = Array.from(new Set([...catNames, curCat]));
+        return `
+          <div class="row-inline">
+            <input type="text" placeholder="項目" value="${esc(l.item)}" data-l-i="${i}" data-l-f="item" />
+            <select data-l-i="${i}" data-l-f="category" style="width:86px;">
+              ${opts.map(c => `<option value="${esc(c)}" ${curCat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
+            <select data-l-i="${i}" data-l-f="type" style="width:76px;">
+              <option value="expense" ${l.type === 'expense' ? 'selected' : ''}>支出</option>
+              <option value="income" ${l.type === 'income' ? 'selected' : ''}>收入</option>
+            </select>
+            <input type="number" placeholder="金額" value="${Number(l.amount || 0)}" data-l-i="${i}" data-l-f="amount" style="width:88px;" />
+            <button type="button" class="btn btn-accent btn-sm" data-del-l="${i}">刪</button>
+          </div>
+        `;
+      }).join('');
+      ledgerContainer.querySelectorAll('input').forEach(inp => {
+        bindImeSafeInput(inp, val => {
+          const idx = Number(inp.dataset.lI);
+          const f = inp.dataset.lF;
+          d.ledger[idx][f] = f === 'amount' ? Number(val || 0) : val;
+          saveState();
+          updateDiaryLedgerSummary(d);
+        });
+      });
+      ledgerContainer.querySelectorAll('select').forEach(sel => {
+        sel.onchange = () => {
+          const idx = Number(sel.dataset.lI);
+          d.ledger[idx][sel.dataset.lF] = sel.value;
+          saveState();
+          updateDiaryLedgerSummary(d);
+        };
+      });
+      ledgerContainer.querySelectorAll('[data-del-l]').forEach(btn => {
+        btn.onclick = () => {
+          d.ledger.splice(Number(btn.dataset.delL), 1);
+          saveState();
+          renderDiary();
+        };
+      });
+      updateDiaryLedgerSummary(d);
+
+      const bookSel = document.getElementById('diary-book-select');
+      bookSel.innerHTML = '<option value="">無</option>' + state.books.map(b => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');
+      bookSel.value = d.bookId || '';
+
+      const movieSel = document.getElementById('diary-movie-select');
+      movieSel.innerHTML = '<option value="">無</option>' + state.movies.map(m => `<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('');
+      movieSel.value = d.movieId || '';
+    }
+
+    function updateDiaryLedgerSummary(d) {
+      const inc = (d.ledger || []).filter(x => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const exp = (d.ledger || []).filter(x => x.type !== 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      document.getElementById('diary-ledger-summary').textContent = `收入 ${inc} / 支出 ${exp} / 結餘 ${inc - exp}`;
+    }
+
+    function renderWeekly() {
+      document.getElementById('weekly-range').value = state.weekly.range || '';
+      document.getElementById('weekly-notes').value = state.weekly.notes || '';
+      const recent = [...state.diaries].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 7);
+      const medCount = recent.reduce((sum, d) => sum + (d.meds || []).filter(m => m.name).length, 0);
+      const expSum = recent.reduce((sum, d) => sum + (d.ledger || []).filter(l => l.type !== 'income').reduce((s, l) => s + Number(l.amount || 0), 0), 0);
+      document.getElementById('weekly-auto-summary').innerHTML = `
+        <div>涵蓋日記數：${recent.length} 筆</div>
+        <div>服藥紀錄筆數：${medCount} 筆</div>
+        <div>近 7 筆支出合計：${expSum}</div>
+      `;
+    }
+
+    function renderPlans() {
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth() + 1;
+
+      const pinned = state.plans.filter(p => Number(p.year) === curYear && Number(p.month) === curMonth);
+      const others = state.plans.filter(p => !(Number(p.year) === curYear && Number(p.month) === curMonth));
+
+      const renderPlanRows = arr => arr.length
+        ? arr.map(p => `<div class="list-item"><strong>[${p.year}/${p.month}] ${esc(p.title)}</strong> <span class="muted">(${esc(p.category || '一般')} / ${esc(p.status || '未開始')})</span></div>`).join('')
+        : '<div class="muted">尚無計畫資料</div>';
+
+      document.getElementById('current-month-plans').innerHTML = renderPlanRows(pinned);
+      document.getElementById('all-plans-list').innerHTML = renderPlanRows([...pinned, ...others]);
+      document.getElementById('monthly-pinned-plans').innerHTML = '<h3 style="margin-top:12px;">本月置頂計畫</h3>' + renderPlanRows(pinned);
+    }
+
+    function renderBooks() {
+      const total = state.books.length;
+      const finished = state.books.filter(b => b.finished).length;
+      const mins = state.books.reduce((s, b) => s + Number(b.minutes || 0), 0);
+      const avgProg = total ? Math.round(state.books.reduce((s, b) => s + Number(b.progress || 0), 0) / total) : 0;
+
+      document.getElementById('book-stats').innerHTML = `
+        <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">書籍總數</div></div>
+        <div class="stat-box"><div class="stat-num">${finished}</div><div class="stat-label">已完讀</div></div>
+        <div class="stat-box"><div class="stat-num">${avgProg}%</div><div class="stat-label">平均進度</div></div>
+        <div class="stat-box"><div class="stat-num">${mins} 分</div><div class="stat-label">累計閱讀時長</div></div>
+      `;
+
+      document.getElementById('books-grid').innerHTML = state.books.map(b => `
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="margin:0 0 6px;">${esc(b.title)}</h3>
+          <div class="muted">${esc(b.author || '')} ${b.publisher ? '· ' + esc(b.publisher) : ''} · ${esc(b.type)}</div>
+          ${b.cover ? `<img src="${esc(b.cover)}" class="media-preview" alt="封面" />` : ''}
+          <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, Number(b.progress || 0)))}%;"></div></div>
+          <div class="muted">進度 ${Number(b.progress || 0)}%（${Number(b.currentPage || 0)} / ${Number(b.totalPages || 0)} 頁）· ${b.finished ? '已完讀' : '未完讀'} · ${Number(b.minutes || 0)} 分</div>
+          ${b.qa ? `<p style="white-space:pre-wrap;margin-top:8px;">${esc(b.qa)}</p>` : ''}
+          <div class="toolbar" style="margin-top:10px;">
+            <button class="btn btn-sm" data-edit-book="${esc(b.id)}">編輯</button>
+            <button class="btn btn-accent btn-sm" data-del-book="${esc(b.id)}">刪除</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('[data-edit-book]').forEach(btn => {
+        btn.onclick = () => openBookModal(state.books.find(x => x.id === btn.dataset.editBook));
+      });
+      document.querySelectorAll('[data-del-book]').forEach(btn => {
+        btn.onclick = () => {
+          state.books = state.books.filter(x => x.id !== btn.dataset.delBook);
+          saveState();
+          renderBooks();
+        };
+      });
+    }
+
+    function renderMovies() {
+      const total = state.movies.length;
+      const watched = state.movies.filter(m => m.status === '已看完').length;
+      const watching = state.movies.filter(m => m.status === '觀看中').length;
+      const queued = state.movies.filter(m => m.status === '待看').length;
+
+      document.getElementById('movie-stats').innerHTML = `
+        <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">電影總數</div></div>
+        <div class="stat-box"><div class="stat-num">${watched}</div><div class="stat-label">已看完</div></div>
+        <div class="stat-box"><div class="stat-num">${watching}</div><div class="stat-label">觀看中</div></div>
+        <div class="stat-box"><div class="stat-num">${queued}</div><div class="stat-label">待看</div></div>
+      `;
+
+      document.getElementById('movies-grid').innerHTML = state.movies.map(m => `
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="margin:0 0 6px;">${esc(m.title)}</h3>
+          <div class="muted">${esc(m.director || '')} · ${esc(m.genre || '')} · ${esc(m.status)}</div>
+          ${m.qa ? `<p style="white-space:pre-wrap;margin-top:8px;">${esc(m.qa)}</p>` : ''}
+          <div class="toolbar" style="margin-top:10px;">
+            <button class="btn btn-sm" data-edit-movie="${esc(m.id)}">編輯</button>
+            <button class="btn btn-accent btn-sm" data-del-movie="${esc(m.id)}">刪除</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('[data-edit-movie]').forEach(btn => {
+        btn.onclick = () => openMovieModal(state.movies.find(x => x.id === btn.dataset.editMovie));
+      });
+      document.querySelectorAll('[data-del-movie]').forEach(btn => {
+        btn.onclick = () => {
+          state.movies = state.movies.filter(x => x.id !== btn.dataset.delMovie);
+          saveState();
+          renderMovies();
+        };
+      });
+    }
+
+    function renderPlaces() {
+      document.getElementById('places-grid').innerHTML = state.places.map(p => `
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="margin:0 0 6px;">${esc(p.name)}</h3>
+          <div class="muted">定位：${esc(p.location || '')}</div>
+          <div class="muted">狀態：${esc(p.status)} · 營業時間：${esc(p.hours || '未填')}</div>
+          <div class="toolbar" style="margin-top:10px;">
+            <a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.location || p.name)}">地圖定位</a>
+            <button class="btn btn-accent btn-sm" data-del-place="${esc(p.id)}">刪除</button>
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-del-place]').forEach(btn => {
+        btn.onclick = () => {
+          state.places = state.places.filter(x => x.id !== btn.dataset.delPlace);
+          saveState();
+          renderPlaces();
+        };
+      });
+    }
+
+    function computeFinanceTotals() {
+      const b = state.budget;
+      const salary = Number(b.salary || 0);
+      const savings = Number(b.savings || 0);
+      const fixedTotal = (b.fixedExpenses || []).reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      const rows = [];
+      const catSpent = {};
+      state.diaries.forEach(d => {
+        (d.ledger || []).forEach(l => {
+          const amt = Number(l.amount || 0);
+          if (l.item || amt !== 0) {
+            rows.push({ date: d.date, item: l.item || '未命名', category: l.category || '其他', type: l.type, amount: amt });
+          }
+          if (l.type !== 'income') {
+            const c = l.category || '其他';
+            catSpent[c] = (catSpent[c] || 0) + amt;
+          }
+        });
+      });
+
+      const inc = rows.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
+      const exp = rows.filter(r => r.type !== 'income').reduce((s, r) => s + r.amount, 0);
+      const monthlyBalance = salary - fixedTotal - savings - exp;
+      return { b, salary, savings, fixedTotal, rows, catSpent, inc, exp, monthlyBalance };
+    }
+
+    function renderFinanceSummaryOnly() {
+      const t = computeFinanceTotals();
+      document.getElementById('budget-fixed-total-text').textContent = `固定支出合計：${t.fixedTotal}／日記生活支出合計：${t.exp}`;
+      document.getElementById('budget-summary-stats').innerHTML = `
+        <div class="stat-box"><div class="stat-num">${t.salary}</div><div class="stat-label">一個月月薪</div></div>
+        <div class="stat-box"><div class="stat-num">${t.fixedTotal}</div><div class="stat-label">固定支出合計</div></div>
+        <div class="stat-box"><div class="stat-num">${t.savings}</div><div class="stat-label">本月存款</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:${t.monthlyBalance < 0 ? 'var(--persimmon)' : 'var(--moss)'};">${t.monthlyBalance}</div><div class="stat-label">一個月結餘</div></div>
+      `;
+      document.getElementById('finance-stats').innerHTML = `
+        <div class="stat-box"><div class="stat-num">${t.inc}</div><div class="stat-label">日記累計收入</div></div>
+        <div class="stat-box"><div class="stat-num">${t.exp}</div><div class="stat-label">日記累計支出</div></div>
+        <div class="stat-box"><div class="stat-num">${t.inc - t.exp}</div><div class="stat-label">日記收支差額</div></div>
+        <div class="stat-box"><div class="stat-num">${t.rows.length}</div><div class="stat-label">帳目筆數</div></div>
+      `;
+      (t.b.categories || []).forEach((c, i) => {
+        const card = document.querySelector(`[data-cb-card="${i}"]`);
+        if (!card) return;
+        const budgetAmt = Number(c.budget || 0);
+        const spentAmt = Number(t.catSpent[c.name] || 0);
+        const available = budgetAmt - spentAmt;
+        const ratio = budgetAmt > 0 ? Math.min(100, Math.round((spentAmt / budgetAmt) * 100)) : 0;
+        const fill = card.querySelector('.progress-fill');
+        const info = card.querySelector('.cb-info');
+        if (fill) {
+          fill.style.width = ratio + '%';
+          fill.className = 'progress-fill ' + (available < 0 ? 'over' : (ratio >= 80 ? 'warn' : ''));
+        }
+        if (info) {
+          info.innerHTML = `已用 ${spentAmt} / 可用金額 <strong style="color:${available < 0 ? 'var(--persimmon)' : 'var(--ink)'};">${available}</strong>`;
+        }
+      });
+    }
+
+    function renderFinance() {
+      const t = computeFinanceTotals();
+      document.getElementById('budget-salary').value = t.salary;
+      document.getElementById('budget-savings').value = t.savings;
+
+      const fixedBox = document.getElementById('fixed-expense-rows');
+      fixedBox.innerHTML = (t.b.fixedExpenses || []).map((fx, i) => `
+        <div class="row-inline">
+          <input type="text" placeholder="項目（如房租、水電）" value="${esc(fx.name)}" data-fx-i="${i}" data-fx-f="name" />
+          <input type="number" placeholder="金額" value="${Number(fx.amount || 0)}" data-fx-i="${i}" data-fx-f="amount" style="width:120px;" />
+          <button type="button" class="btn btn-accent btn-sm" data-del-fx="${i}">刪</button>
+        </div>
+      `).join('');
+      fixedBox.querySelectorAll('input').forEach(inp => {
+        bindImeSafeInput(inp, val => {
+          const idx = Number(inp.dataset.fxI);
+          const f = inp.dataset.fxF;
+          t.b.fixedExpenses[idx][f] = f === 'amount' ? Number(val || 0) : val;
+          saveState();
+          renderFinanceSummaryOnly();
+        });
+      });
+      fixedBox.querySelectorAll('[data-del-fx]').forEach(btn => {
+        btn.onclick = () => {
+          t.b.fixedExpenses.splice(Number(btn.dataset.delFx), 1);
+          saveState();
+          renderFinance();
+        };
+      });
+
+      const catGrid = document.getElementById('category-budget-grid');
+      catGrid.innerHTML = (t.b.categories || []).map((c, i) => {
+        const budgetAmt = Number(c.budget || 0);
+        const spentAmt = Number(t.catSpent[c.name] || 0);
+        const available = budgetAmt - spentAmt;
+        const ratio = budgetAmt > 0 ? Math.min(100, Math.round((spentAmt / budgetAmt) * 100)) : 0;
+        const fillClass = available < 0 ? 'over' : (ratio >= 80 ? 'warn' : '');
+        return `
+          <div class="category-budget-card" data-cb-card="${i}">
+            <div class="row-inline">
+              <input type="text" value="${esc(c.name)}" data-cb-i="${i}" data-cb-f="name" placeholder="類別名稱" />
+              <input type="number" value="${budgetAmt}" data-cb-i="${i}" data-cb-f="budget" placeholder="預算" style="width:110px;" />
+              <button type="button" class="btn btn-accent btn-sm" data-del-cb="${i}">刪</button>
+            </div>
+            <div class="progress-track"><div class="progress-fill ${fillClass}" style="width:${ratio}%;"></div></div>
+            <div class="muted cb-info">已用 ${spentAmt} / 可用金額 <strong style="color:${available < 0 ? 'var(--persimmon)' : 'var(--ink)'};">${available}</strong></div>
+          </div>
+        `;
+      }).join('');
+      catGrid.querySelectorAll('input').forEach(inp => {
+        bindImeSafeInput(inp, val => {
+          const idx = Number(inp.dataset.cbI);
+          const f = inp.dataset.cbF;
+          t.b.categories[idx][f] = f === 'budget' ? Number(val || 0) : val;
+          saveState();
+          renderFinanceSummaryOnly();
+        });
+      });
+      catGrid.querySelectorAll('[data-del-cb]').forEach(btn => {
+        btn.onclick = () => {
+          t.b.categories.splice(Number(btn.dataset.delCb), 1);
+          saveState();
+          renderFinance();
+        };
+      });
+
+      document.getElementById('finance-ledger-list').innerHTML = t.rows.length
+        ? t.rows.map(r => `<div class="list-item">${esc(r.date)} · ${esc(r.item)} · ${esc(r.category)} · ${r.type === 'income' ? '收入' : '支出'} ${r.amount}</div>`).join('')
+        : '<div class="muted">尚無記帳資料</div>';
+
+      renderFinanceSummaryOnly();
+    }
+
+    function renderAll() {
+      renderReminder();
+      renderDiary();
+      renderWeekly();
+      renderPlans();
+      renderBooks();
+      renderMovies();
+      renderPlaces();
+      renderFinance();
+    }
+
+    function openBookModal(b = null) {
+      document.getElementById('book-id').value = b?.id || '';
+      document.getElementById('book-title').value = b?.title || '';
+      document.getElementById('book-author').value = b?.author || '';
+      document.getElementById('book-publisher').value = b?.publisher || '';
+      document.getElementById('book-type').value = b?.type || '小說';
+      document.getElementById('book-cover-file').value = '';
+      document.getElementById('book-cover-url').value = b?.cover || '';
+      document.getElementById('book-current-page').value = b?.currentPage ?? 0;
+      document.getElementById('book-total-pages').value = b?.totalPages ?? 0;
+      document.getElementById('book-progress').value = b?.progress ?? 0;
+      document.getElementById('book-minutes').value = b?.minutes ?? 0;
+      document.getElementById('book-finished').checked = Boolean(b?.finished);
+      document.getElementById('book-qa').value = b?.qa || '';
+      document.getElementById('book-modal').classList.add('open');
+    }
+
+    function openMovieModal(m = null) {
+      document.getElementById('movie-id').value = m?.id || '';
+      document.getElementById('movie-title').value = m?.title || '';
+      document.getElementById('movie-director').value = m?.director || '';
+      document.getElementById('movie-genre').value = m?.genre || '';
+      document.getElementById('movie-status').value = m?.status || '已看完';
+      document.getElementById('movie-qa').value = m?.qa || '';
+      document.getElementById('movie-modal').classList.add('open');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => switchPage(btn.dataset.page);
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove('open');
+    });
+
+    document.getElementById('diary-date').onchange = e => { currentDiary().date = e.target.value; saveState(); renderDiary(); renderReminder(); };
+    bindImeSafeInput(document.getElementById('diary-note'), val => { currentDiary().note = val; saveState(); });
+    document.getElementById('diary-book-select').onchange = e => { currentDiary().bookId = e.target.value; saveState(); };
+    document.getElementById('diary-movie-select').onchange = e => { currentDiary().movieId = e.target.value; saveState(); };
+
+    document.getElementById('btn-delete-current-diary').onclick = () => {
+      const d = currentDiary();
+      if (d) deleteDiaryById(d.id);
+    };
+
+    document.getElementById('diary-image').onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { currentDiary().image = reader.result; saveState(); renderDiary(); };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById('btn-clear-diary-image').onclick = () => {
+      currentDiary().image = '';
+      saveState();
+      renderDiary();
+    };
+
+    document.getElementById('btn-add-med').onclick = () => {
+      currentDiary().meds.push({ name: '', dose: '', time: '' });
+      saveState();
+      renderDiary();
+    };
+
+    document.getElementById('btn-add-ledger').onclick = () => {
+      const firstCat = state.budget.categories?.[0]?.name || '其他';
+      currentDiary().ledger.push({ item: '', category: firstCat, amount: 0, type: 'expense' });
+      saveState();
+      renderDiary();
+    };
+
+    function createOrJumpTodayDiary() {
+      const today = new Date().toISOString().slice(0, 10);
+      let found = state.diaries.find(d => d.date === today);
+      if (!found) {
+        found = makeEmptyDiary(today);
+        state.diaries.push(found);
+      }
+      state.selectedDiaryId = found.id;
+      saveState();
+      switchPage('diary');
+    }
+
+    document.getElementById('btn-new-today-diary').onclick = createOrJumpTodayDiary;
+    document.getElementById('btn-banner-write').onclick = createOrJumpTodayDiary;
+    document.getElementById('btn-banner-dismiss').onclick = () => {
+      state.dismissedReminderDate = new Date().toISOString().slice(0, 10);
+      saveState();
+      renderReminder();
+    };
+    document.getElementById('btn-add-diary').onclick = () => {
+      const d = makeEmptyDiary(new Date().toISOString().slice(0, 10));
+      state.diaries.push(d);
+      state.selectedDiaryId = d.id;
+      saveState();
+      renderDiary();
+    };
+
+    bindImeSafeInput(document.getElementById('weekly-range'), val => { state.weekly.range = val; saveState(); });
+    bindImeSafeInput(document.getElementById('weekly-notes'), val => { state.weekly.notes = val; saveState(); });
+    document.getElementById('btn-refresh-weekly').onclick = renderWeekly;
+    document.getElementById('btn-print-report').onclick = () => { switchPage('weekly'); window.print(); };
+
+    bindImeSafeInput(document.getElementById('monthly-ym'), val => { state.monthly.ym = val; saveState(); });
+    bindImeSafeInput(document.getElementById('monthly-review'), val => { state.monthly.review = val; saveState(); });
+
+    document.getElementById('plan-file-input').onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').split(/\r?\n/).filter(Boolean);
+        const rows = lines.slice(1).map(line => {
+          const [year, month, title, category, status] = line.split(',').map(s => (s || '').trim());
+          return { year: Number(year), month: Number(month), title, category, status };
+        }).filter(r => r.title);
+        state.plans = rows;
+        saveState();
+        renderPlans();
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('btn-download-plan-template').onclick = () => {
+      const csv = 'year,month,title,category,status\n2026,12,回診紀錄整理,醫療,進行中\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'plans_template.csv';
+      a.click();
+    };
+
+    bindImeSafeInput(document.getElementById('budget-salary'), val => { state.budget.salary = Number(val || 0); saveState(); renderFinanceSummaryOnly(); });
+    bindImeSafeInput(document.getElementById('budget-savings'), val => { state.budget.savings = Number(val || 0); saveState(); renderFinanceSummaryOnly(); });
+    document.getElementById('btn-add-fixed-expense').onclick = () => {
+      state.budget.fixedExpenses.push({ name: '', amount: 0 });
+      saveState();
+      renderFinance();
+    };
+    document.getElementById('btn-add-category-budget').onclick = () => {
+      state.budget.categories.push({ name: '新類別', budget: 0 });
+      saveState();
+      renderFinance();
+    };
+
+    document.getElementById('book-cover-file').onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById('book-cover-url').value = reader.result; };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById('btn-open-book-modal').onclick = () => openBookModal(null);
+    document.getElementById('book-finished').onchange = e => {
+      if (e.target.checked) {
+        document.getElementById('book-progress').value = 100;
+        const total = Number(document.getElementById('book-total-pages').value || 0);
+        if (total > 0) document.getElementById('book-current-page').value = total;
+      }
+    };
+    document.getElementById('btn-save-book').onclick = () => {
+      const id = document.getElementById('book-id').value || ('b-' + Date.now());
+      const entry = {
+        id,
+        title: document.getElementById('book-title').value.trim(),
+        author: document.getElementById('book-author').value.trim(),
+        publisher: document.getElementById('book-publisher').value.trim(),
+        type: document.getElementById('book-type').value,
+        cover: document.getElementById('book-cover-url').value.trim(),
+        currentPage: Number(document.getElementById('book-current-page').value || 0),
+        totalPages: Number(document.getElementById('book-total-pages').value || 0),
+        progress: Number(document.getElementById('book-progress').value || 0),
+        minutes: Number(document.getElementById('book-minutes').value || 0),
+        finished: document.getElementById('book-finished').checked,
+        qa: document.getElementById('book-qa').value
+      };
+      if (!entry.title) return;
+      const idx = state.books.findIndex(x => x.id === id);
+      if (idx >= 0) state.books[idx] = entry; else state.books.push(entry);
+      saveState();
+      document.getElementById('book-modal').classList.remove('open');
+      renderBooks();
+    };
+
+    document.getElementById('btn-open-movie-modal').onclick = () => openMovieModal(null);
+    document.getElementById('btn-save-movie').onclick = () => {
+      const id = document.getElementById('movie-id').value || ('m-' + Date.now());
+      const entry = {
+        id,
+        title: document.getElementById('movie-title').value.trim(),
+        director: document.getElementById('movie-director').value.trim(),
+        genre: document.getElementById('movie-genre').value.trim(),
+        status: document.getElementById('movie-status').value,
+        qa: document.getElementById('movie-qa').value
+      };
+      if (!entry.title) return;
+      const idx = state.movies.findIndex(x => x.id === id);
+      if (idx >= 0) state.movies[idx] = entry; else state.movies.push(entry);
+      saveState();
+      document.getElementById('movie-modal').classList.remove('open');
+      renderMovies();
+    };
+
+    document.getElementById('btn-add-place').onclick = () => {
+      const name = document.getElementById('place-name').value.trim();
+      if (!name) return;
+      state.places.push({
+        id: 'p-' + Date.now(),
+        name,
+        location: document.getElementById('place-location').value.trim(),
+        status: document.getElementById('place-status').value,
+        hours: document.getElementById('place-hours').value.trim()
+      });
+      document.getElementById('place-name').value = '';
+      document.getElementById('place-location').value = '';
+      document.getElementById('place-hours').value = '';
+      saveState();
+      renderPlaces();
+    };
+
+    document.getElementById('btn-export-json').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'lifeos_backup.json';
+      a.click();
+    };
+
+    document.getElementById('btn-import-json-trigger').onclick = () => document.getElementById('input-import-json').click();
+    document.getElementById('input-import-json').onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = Object.assign(defaultState(), JSON.parse(reader.result));
+          saveState();
+          renderAll();
+        } catch {}
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('btn-pwa-modal').onclick = () => document.getElementById('pwa-modal').classList.add('open');
+    document.getElementById('btn-install-pwa').onclick = async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btn-install-pwa').style.display = 'none';
+    };
+    document.getElementById('btn-download-manifest').onclick = () => {
+      const blob = new Blob([JSON.stringify(MANIFEST_OBJ, null, 2)], { type: 'application/manifest+json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'manifest.json';
+      a.click();
+    };
+    document.getElementById('btn-download-sw').onclick = () => {
+      const blob = new Blob([SW_CODE], { type: 'application/javascript' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sw.js';
+      a.click();
+    };
+
+    document.getElementById('btn-startup-modal').onclick = () => document.getElementById('startup-modal').classList.add('open');
+    document.getElementById('btn-download-bat').onclick = () => {
+      const target = location.href.startsWith('file://') ? `"${location.href}"` : `"%USERPROFILE%\\Desktop\\index.html"`;
+      const bat = `@echo off\r\nstart "" ${target}\r\n`;
+      const blob = new Blob([bat], { type: 'application/octet-stream' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'start_LifeOS.bat';
+      a.click();
+    };
+
+    switchPage(state.activePage || 'diary');
+  </script>
+</body>
+</html>
