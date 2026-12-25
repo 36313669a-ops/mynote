@@ -661,13 +661,13 @@
           <div class="card-header">
             <h2 class="card-title">生活支出類別可用金額</h2>
             <div class="toolbar">
-              <button class="btn btn-ochre btn-sm" id="btn-ai-allocate-budget">AI 自動分配</button>
+              <button class="btn btn-ochre btn-sm" id="btn-ai-allocate-budget">AI 依上月比例分配</button>
               <button class="btn btn-sm" id="btn-ai-key-modal">AI 設定</button>
               <button class="btn btn-sm" id="btn-add-category-budget">新增類別</button>
             </div>
           </div>
           <div class="muted" id="ai-budget-status" style="margin-bottom:10px;">
-            會依「月薪 - 固定支出 - 銀行存款合計」自動算各類別額度；未填 API Key 時使用本機智慧比例＋歷史記帳權重。
+            會依「月薪 - 固定支出 - 銀行存款合計」並參考上月支出比例分配；未填 API Key 時使用 70% 上月比例 + 30% 基準權重。
           </div>
           <div class="grid-2" id="category-budget-grid"></div>
         </div>
@@ -685,9 +685,9 @@
   <div class="modal-backdrop" id="ai-key-modal">
     <div class="modal-panel">
       <div class="card-header"><h2 class="card-title">AI 自動分配設定</h2></div>
-      <p class="muted">選填 Gemini API Key（只保存在目前裝置的 <code>localStorage</code>）。留空時仍可直接使用本機智慧分配。</p>
+      <p class="muted">選填 Gemini API Key（只保存在目前裝置的 <code>localStorage</code>）。留空時仍可直接使用本機上月比例分配。</p>
       <label for="gemini-api-key-input">Gemini API Key</label>
-      <input type="password" id="gemini-api-key-input" placeholder="貼上 AIza... 或留空使用本機智慧分配" />
+      <input type="password" id="gemini-api-key-input" placeholder="貼上 AIza... 或留空使用本機上月比例分配" />
       <div class="toolbar">
         <button class="btn btn-primary" id="btn-save-ai-key">儲存設定</button>
         <button class="btn btn-ochre" id="btn-save-and-run-ai">儲存並立刻分配</button>
@@ -766,7 +766,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lifeos_offline_v8_bank_custom_name';
+    const STORAGE_KEY = 'lifeos_offline_v9_prev_month_ai_budget';
     const AI_KEY_STORAGE = 'lifeos_gemini_api_key';
 
     const BANK_PRESETS = [
@@ -915,6 +915,7 @@ self.addEventListener('fetch', (e) => {
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('lifeos_offline_v8_bank_custom_name')
           || localStorage.getItem('lifeos_offline_v7_multibank_savings')
           || localStorage.getItem('lifeos_offline_v6_ai_budget')
           || localStorage.getItem('lifeos_offline_v5_ime_safe_pwa')
@@ -966,6 +967,39 @@ self.addEventListener('fetch', (e) => {
       document.getElementById('reminder-banner').style.display = (!hasToday && state.dismissedReminderDate !== today) ? 'flex' : 'none';
     }
 
+    function getPreviousMonthKey(refDate = new Date()) {
+      const prev = new Date(refDate.getFullYear(), refDate.getMonth() - 1, 1);
+      const y = prev.getFullYear();
+      const m = String(prev.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function computePreviousMonthCategoryStats(categories) {
+      const prevYm = getPreviousMonthKey(new Date());
+      const spentByCat = {};
+      let totalPrevSpent = 0;
+
+      state.diaries.forEach(d => {
+        if (!String(d.date || '').startsWith(prevYm)) return;
+        (d.ledger || []).forEach(l => {
+          if (l.type === 'income') return;
+          const cat = (l.category || '其他').trim();
+          const amt = Math.max(0, Number(l.amount || 0));
+          spentByCat[cat] = (spentByCat[cat] || 0) + amt;
+          totalPrevSpent += amt;
+        });
+      });
+
+      const ratios = {};
+      (categories || []).forEach(c => {
+        const name = (c.name || '').trim();
+        const amt = Number(spentByCat[name] || 0);
+        ratios[name] = totalPrevSpent > 0 ? amt / totalPrevSpent : 0;
+      });
+
+      return { prevYm, spentByCat, totalPrevSpent, ratios };
+    }
+
     function computeFinanceTotals() {
       const b = state.budget;
       const salary = Number(b.salary || 0);
@@ -1007,23 +1041,33 @@ self.addEventListener('fetch', (e) => {
       };
     }
 
-    function computeLocalSmartAllocation(categories, allocatable, catSpent) {
+    function allocateExactIntegers(weights, total) {
+      const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+      const raw = weights.map(w => (total * w) / sumW);
+      const floors = raw.map(v => Math.floor(v));
+      let remainder = total - floors.reduce((a, b) => a + b, 0);
+      const order = raw
+        .map((v, idx) => ({ idx, frac: v - floors[idx] }))
+        .sort((a, b) => b.frac - a.frac);
+      for (let i = 0; i < remainder; i++) {
+        floors[order[i % order.length].idx] += 1;
+      }
+      return floors;
+    }
+
+    function computeLocalSmartAllocation(categories, allocatable, prevStats) {
       const baseWeights = { '餐飲': 45, '交通': 15, '日用品': 18, '醫療': 10, '娛樂': 12 };
+      const hasPrevData = prevStats.totalPrevSpent > 0;
+
       const weights = categories.map(c => {
         const name = (c.name || '').trim();
-        let w = baseWeights[name] ?? 15;
-        const hist = Number(catSpent[name] || 0);
-        if (hist > 0) w = Math.round(w * 0.6 + Math.min(50, hist / 200) * 0.4);
-        return Math.max(5, w);
+        const baseW = baseWeights[name] ?? 15;
+        if (!hasPrevData) return baseW;
+        const prevRatioPct = (prevStats.ratios[name] || 0) * 100;
+        return Math.max(1, prevRatioPct * 0.7 + baseW * 0.3);
       });
-      const sumW = weights.reduce((a, b) => a + b, 0) || 1;
-      let assigned = 0;
-      return weights.map((w, idx) => {
-        if (idx === weights.length - 1) return Math.max(0, allocatable - assigned);
-        const val = Math.round((allocatable * w) / sumW / 100) * 100;
-        assigned += val;
-        return val;
-      });
+
+      return allocateExactIntegers(weights, allocatable);
     }
 
     async function runAiBudgetAllocation() {
@@ -1036,15 +1080,27 @@ self.addEventListener('fetch', (e) => {
         return;
       }
 
+      const prevStats = computePreviousMonthCategoryStats(cats);
+      const prevSummaryText = prevStats.totalPrevSpent > 0
+        ? cats.map(c => `${c.name} ${Math.round((prevStats.ratios[c.name] || 0) * 100)}%`).join('、')
+        : '上月無支出紀錄，改用基準權重';
+
       const apiKey = (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
       if (apiKey) {
-        statusEl.textContent = '正在請 AI 計算各類別預算...';
+        statusEl.textContent = `正在請 AI 參考 ${prevStats.prevYm} 支出比例重新分配...`;
         try {
+          const prevPayload = cats.map(c => ({
+            name: c.name,
+            prevMonthSpent: prevStats.spentByCat[c.name] || 0,
+            prevMonthRatio: Number(((prevStats.ratios[c.name] || 0) * 100).toFixed(2))
+          }));
+
           const prompt = [
-            '你是個人財務預算助手。請根據下列資料，把可分配生活預算分配到每個類別（整數、總和必須等於可分配額度）。',
+            '你是個人財務預算助手。請根據上個月支出比例，把可分配生活預算分配到每個類別（整數、總和必須精準等於可分配額度）。',
+            `參考月份：${prevStats.prevYm}（上月支出總額：${prevStats.totalPrevSpent}）`,
             `可分配生活預算：${t.allocatable}`,
-            `類別與歷史支出：${JSON.stringify(cats.map(c => ({ name: c.name, spent: t.catSpent[c.name] || 0 })))}`,
-            '只回傳 JSON 陣列，格式：[{"name":"類別","budget":數字}]'
+            `類別與上月比例：${JSON.stringify(prevPayload)}`,
+            '規則：優先參考上月比例，但若某類上月為 0 仍保留基本生活彈性；只回傳 JSON 陣列，格式：[{"name":"類別","budget":數字}]'
           ].join('\n');
 
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -1058,19 +1114,24 @@ self.addEventListener('fetch', (e) => {
           if (match) {
             const parsed = JSON.parse(match[0]);
             if (Array.isArray(parsed) && parsed.length === cats.length) {
-              parsed.forEach((item, i) => { cats[i].budget = Math.max(0, Math.round(Number(item.budget || 0))); });
+              const rawBudgets = parsed.map((item, i) => Math.max(0, Math.round(Number(item.budget ?? cats[i].budget ?? 0))));
+              const sum = rawBudgets.reduce((a, b) => a + b, 0);
+              const adjusted = sum === t.allocatable
+                ? rawBudgets
+                : allocateExactIntegers(rawBudgets.map(v => Math.max(1, v)), t.allocatable);
+              cats.forEach((c, i) => { c.budget = adjusted[i]; });
               saveState(); renderFinance();
-              statusEl.textContent = `已由 Gemini AI 完成分配（總額 ${t.allocatable}）。`;
+              statusEl.textContent = `已由 Gemini AI 參考 ${prevStats.prevYm} 比例分配（總額 ${t.allocatable}；${prevSummaryText}）。`;
               return;
             }
           }
         } catch {}
       }
 
-      const budgets = computeLocalSmartAllocation(cats, t.allocatable, t.catSpent);
+      const budgets = computeLocalSmartAllocation(cats, t.allocatable, prevStats);
       cats.forEach((c, i) => { c.budget = budgets[i]; });
       saveState(); renderFinance();
-      statusEl.textContent = `已依本機智慧比例＋歷史支出自動分配（可分配總額 ${t.allocatable}）。`;
+      statusEl.textContent = `已依本機（70% ${prevStats.prevYm} 比例 + 30% 基準）分配（總額 ${t.allocatable}；${prevSummaryText}）。`;
     }
 
     function renderBankSummary(t) {
@@ -1136,7 +1197,6 @@ self.addEventListener('fetch', (e) => {
       document.getElementById('budget-salary').value = t.salary;
       document.getElementById('budget-savable').value = t.rawSavable;
 
-      // 固定支出
       const fixedBox = document.getElementById('fixed-expense-rows');
       fixedBox.innerHTML = (t.b.fixedExpenses || []).map((fx, i) => `
         <div class="row-inline">
@@ -1157,7 +1217,6 @@ self.addEventListener('fetch', (e) => {
         btn.onclick = () => { t.b.fixedExpenses.splice(Number(btn.dataset.delFx), 1); saveState(); renderFinance(); };
       });
 
-      // 多銀行存款帳戶（含「其他」自訂銀行名稱欄位）
       const bankBox = document.getElementById('bank-account-rows');
       bankBox.innerHTML = (t.b.bankAccounts || []).map((acc, i) => {
         const isOther = (acc.bank || '第一銀行') === '其他';
@@ -1204,7 +1263,6 @@ self.addEventListener('fetch', (e) => {
         };
       });
 
-      // 類別預算
       const catGrid = document.getElementById('category-budget-grid');
       catGrid.innerHTML = (t.b.categories || []).map((c, i) => {
         const budgetAmt = Number(c.budget || 0);
